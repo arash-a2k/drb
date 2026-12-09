@@ -62,12 +62,13 @@ export default function Seo({
   path = '',
   image = '/assets/images/carousel/office-main.webp',
   // Languages this page has real content in. A language missing here falls back
-  // to English content, so its canonical points at the English page.
+  // to English content (or, for a Persian-only page, to Persian), so its
+  // canonical points at that page.
   languages = siteLanguages,
 }) {
-  const contentLang = languages.includes(lang) ? lang : 'en';
+  const contentLang = languages.includes(lang) ? lang : (languages.includes('en') ? 'en' : languages[0]);
   const canonical = pageUrl(contentLang, path);
-  const dir = lang === 'fa' ? 'rtl' : 'ltr';
+  const dir = contentLang === 'fa' ? 'rtl' : 'ltr';
 
   return (
     <Head>
@@ -80,7 +81,7 @@ export default function Seo({
       ))}
       <link rel="alternate" hrefLang="x-default" href={pageUrl('fa', path)} />
       <meta property="og:type" content="website" />
-      <meta property="og:locale" content={ogLocales[lang] || ogLocales.fa} />
+      <meta property="og:locale" content={ogLocales[contentLang] || ogLocales.fa} />
       {title && <meta property="og:title" content={title} />}
       {description && <meta property="og:description" content={description} />}
       <meta property="og:url" content={canonical} />

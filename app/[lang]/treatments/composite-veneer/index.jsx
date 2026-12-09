@@ -26,6 +26,7 @@ export default function ContentWithImageGridPage() {
         heroImage={content.heroImage}
         intro={content.intro}
         tables={content.tables}
+        faq={content.faq}
       />
     </div>
   );
