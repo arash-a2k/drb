@@ -7,8 +7,8 @@
   "__COMMENT_main": "node_modules/expo/AppEntry.js",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
-    "web": "expo start --web",
+    "start": "EXPO_NO_TYPESCRIPT_SETUP=1 expo start",
+    "web": "EXPO_NO_TYPESCRIPT_SETUP=1 expo start --web",
     "validate:content": "npm --workspace @drb/content-automation run validate:content --",
     "create:page": "npm --workspace @drb/content-automation run create:page --",
     "optimize:images": "npm --workspace @drb/content-automation run optimize:images --",
