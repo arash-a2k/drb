@@ -113,6 +113,30 @@ export function assertNoPricing(texts: string[], label: string): void {
   }
 }
 
+// The doctor's surname is ختایی (Khatayee). خطایی is a common misspelling that
+// models reproduce from search queries; it must never be published.
+const nameMisspellingPattern = /خطایی|خطائی/u;
+
+export function findNameMisspellings(texts: string[]): string[] {
+  return texts.filter((text) => nameMisspellingPattern.test(text)).map((text) => text.slice(0, 80));
+}
+
+export function assertClinicNameSpelling(texts: string[], label: string): void {
+  const misspelled = findNameMisspellings(texts);
+  if (misspelled.length) {
+    throw new Error(
+      `${label} misspells the doctor's name: write "ختایی" (دکتر بابک ختایی), never "خطایی". Offending text: `
+      + misspelled.map((v) => `"${v}"`).join('; '),
+    );
+  }
+}
+
+/** Every rule a page must pass before it is published: no pricing, correct clinic name. */
+export function assertPublishable(texts: string[], label: string): void {
+  assertNoPricing(texts, label);
+  assertClinicNameSpelling(texts, label);
+}
+
 // ---------------------------------------------------------------------------
 // Preserve-mode overlap check
 // ---------------------------------------------------------------------------

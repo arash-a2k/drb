@@ -16,7 +16,7 @@ import {
   type PageType,
 } from '../../shared/types.ts';
 import { classifierSchema, fidelityCheckSchema, persianPageSchema, translationSchema } from './ai-schemas.ts';
-import { assertNoPricing, assertPreservesSource, collectVisibleText, type OverlapReport } from './content-guards.ts';
+import { assertPublishable, assertPreservesSource, collectVisibleText, type OverlapReport } from './content-guards.ts';
 
 export type PageDraftImageInput = {
   src: string;
@@ -293,7 +293,7 @@ function validatePersianPage(
   const content = buildPersianContent(output);
   assertPageContentComplete(content, 'Persian page');
   assertSeoLengths(content, 'Persian page');
-  assertNoPricing(collectVisibleText(content), 'Persian page');
+  assertPublishable(collectVisibleText(content), 'Persian page');
   // The overlap check compares words, so it only applies when the dentist also wrote in Persian.
   if (context.contentMode === 'preserve' && context.sourceLanguage === 'fa') {
     assertPreservesSource(context.sourceText, content);
@@ -336,7 +336,7 @@ function alignTranslation(fa: PageContentDraft, translated: PageContentDraft, la
   if ((content.faq || []).length !== (fa.faq || []).length) {
     throw new Error(`${lang} translation has ${(content.faq || []).length} FAQ items; the Persian page has ${(fa.faq || []).length}`);
   }
-  assertNoPricing(collectVisibleText(content), `${lang} translation`);
+  assertPublishable(collectVisibleText(content), `${lang} translation`);
   return {
     ...content,
     sections: content.sections.map((section, index) => ({ ...section, id: fa.sections[index].id })),
@@ -573,7 +573,7 @@ export async function generatePageDraft(
   warnSeoLengths(translation.en, 'en', logger);
   warnSeoLengths(translation.ru, 'ru', logger);
   const imageAltTexts = buildImages(input, translation.imageAlt);
-  assertNoPricing(imageAltTexts.flatMap((image) => Object.values(image.alt)), 'Image alt text');
+  assertPublishable(imageAltTexts.flatMap((image) => Object.values(image.alt)), 'Image alt text');
 
   const draft: PageDraft = {
     slug: input.slug,

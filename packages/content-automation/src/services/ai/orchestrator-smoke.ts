@@ -6,7 +6,7 @@
  */
 
 import { generatePageDraft, type AiCompletionRequest, type AiModelClient, type AiTask } from './orchestrator.ts';
-import { findPricingViolations, measureOverlap } from './content-guards.ts';
+import { findNameMisspellings, findPricingViolations, measureOverlap } from './content-guards.ts';
 import { loadSeoGuideWithoutPricing } from '../../shared/clinic.ts';
 
 function assert(condition: unknown, message: string): void {
@@ -219,6 +219,8 @@ function checkGuards(): void {
   assert(findPricingViolations(['لمینت گران است']).length === 1, 'گران is flagged as a standalone word');
   assert(findPricingViolations(['Лечение начинается с оценки зубов. Для информации о стоимости позвоните в клинику.']).length === 0, 'Russian call-the-office sentence is allowed');
   assert(findPricingViolations(['Пациенты из Европы и Ближнего Востока.']).length === 0, 'Европа (Europe) is not the euro');
+  assert(findNameMisspellings(['کامپوزیت ونیر دندان زعفرانیه | دکتر خطایی']).length === 1, 'misspelled doctor name is caught');
+  assert(findNameMisspellings(['کامپوزیت دندان زعفرانیه | دکتر ختایی']).length === 0, 'correct doctor name passes');
   assert(findPricingViolations(['Implant treatment usually takes 2 to 4 months. For information about the cost of treatment, please call the office: +982122728768.']).length === 0, 'English call-the-office sentence with a duration is allowed');
   for (const priced of [
     'انتخاب نهایی به رنگ مورد نظر و بودجه بیمار بستگی دارد', 'هزینه ایمپلنت دندان به برند ایمپلنت بستگی دارد',

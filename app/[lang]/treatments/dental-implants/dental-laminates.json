@@ -1,7 +1,8 @@
 {
   "fa": {
-    "seoTitle": "لمینت سرامیکی زعفرانیه و مقدس اردبیلی | دکتر بابک ختایی",
-    "seoDescription": "راهنمای لمینت سرامیکی و ونیر دندان در زعفرانیه تهران، نزدیک مقدس اردبیلی؛ تفاوت لمینت و کامپوزیت، مراحل و نمونه درمان ها.",
+    "title": "لمینت دندان در زعفرانیه",
+    "seoTitle": "لمینت دندان و لمینت سرامیکی زعفرانیه | دکتر بابک ختایی",
+    "seoDescription": "لمینت دندان در زعفرانیه، نزدیک مقدس اردبیلی: لمینت سرامیکی برای اصلاح رنگ و فرم دندان، تفاوت لمینت و کامپوزیت و نمونه درمان های دکتر بابک ختایی.",
     "heroImage": "/assets/images/home/white-solo.webp",
     "sections": [
       {
@@ -155,8 +156,9 @@
     ]
   },
   "en": {
-    "seoTitle": "Dental Laminates in Zafaraniyeh, Tehran | Dr. Babak Khatayee",
-    "seoDescription": "Ceramic dental laminates and veneers at Dr. Babak Khatayee clinic in Zafaraniyeh, Tehran, including treatment steps and veneer examples.",
+    "title": "Dental Laminates in Zafaraniyeh, Tehran",
+    "seoTitle": "Dental Laminates in Zafaraniyeh, Tehran | Dr. Khatayee",
+    "seoDescription": "Ceramic dental laminates (porcelain veneers) in Zafaraniyeh, Tehran at Dr. Babak Khatayee clinic: treatment steps, laminate vs composite, examples.",
     "heroImage": "/assets/images/home/white-solo.webp",
     "imageTitle": "Sample Of High Quality Dental Laminates",
     "sections": [

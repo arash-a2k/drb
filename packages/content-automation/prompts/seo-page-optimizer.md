@@ -27,6 +27,12 @@ When cost comes up, either because the dentist mentions it or because it fits na
 - Start each section with one plain sentence that states what the section is about, without marketing language. Headings may be phrased as the questions patients search for, if the section answers them.
 - FAQ: include questions only when the dentist's text answers them, and answer only from the text. Keep any questions the dentist wrote. An empty `faq` is fine.
 
+## Clinic name, claims and booking
+
+- Write the doctor's name exactly as in `clinicFacts.doctor`: دکتر بابک ختایی (short form دکتر ختایی). Never write خطایی, even though patients search for that spelling; pages that misspell it are rejected.
+- Do not put "بهترین" / "best" / "лучший" in `title` or `seoTitle`. Patients search with that word, but Google matches the rest of the phrase, and the clinic does not make superlative claims.
+- Do not mention online booking, booking forms or apps. For appointments, tell the patient to call the numbers in `clinicFacts.phoneNumbers`.
+
 ## Format
 
 - Write all page text in Persian, with correct half-spaces (نیم‌فاصله).
