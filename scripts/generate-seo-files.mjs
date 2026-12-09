@@ -43,7 +43,7 @@ for (const file of listHtmlFiles(distDir)) {
   const canonical = canonicalOf(readFileSync(file, 'utf8'));
   if (!canonical || !canonical.startsWith(SITE_URL)) continue;
   const path = canonical.slice(SITE_URL.length);
-  const [, lang, ...rest] = path.split('/');
+  const [lang, ...rest] = path.split('/').filter(Boolean);
   if (!LANGUAGES.includes(lang)) {
     console.warn(`sitemap: skipping ${relative(distDir, file)} (canonical ${canonical} has no language)`);
     continue;

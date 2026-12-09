@@ -45,6 +45,10 @@ const clinicSchema = {
 };
 
 export const siteLanguages = ['fa', 'en', 'ru'];
+
+// GitHub Pages serves language home pages as folders: /fa/ (200), /fa (301).
+// Other pages are files: /fa/about-us (200), /fa/about-us/ (404).
+export const pageUrl = (lang, path = '') => `${siteUrl}/${lang}${path || '/'}`;
 const ogLocales = { fa: 'fa_IR', en: 'en_US', ru: 'ru_RU' };
 
 /**
@@ -62,7 +66,7 @@ export default function Seo({
   languages = siteLanguages,
 }) {
   const contentLang = languages.includes(lang) ? lang : 'en';
-  const canonical = `${siteUrl}/${contentLang}${path}`;
+  const canonical = pageUrl(contentLang, path);
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
   return (
@@ -72,9 +76,9 @@ export default function Seo({
       {description && <meta name="description" content={description} />}
       <link rel="canonical" href={canonical} />
       {languages.map((code) => (
-        <link key={code} rel="alternate" hrefLang={code} href={`${siteUrl}/${code}${path}`} />
+        <link key={code} rel="alternate" hrefLang={code} href={pageUrl(code, path)} />
       ))}
-      <link rel="alternate" hrefLang="x-default" href={`${siteUrl}/fa${path}`} />
+      <link rel="alternate" hrefLang="x-default" href={pageUrl('fa', path)} />
       <meta property="og:type" content="website" />
       <meta property="og:locale" content={ogLocales[lang] || ogLocales.fa} />
       {title && <meta property="og:title" content={title} />}
