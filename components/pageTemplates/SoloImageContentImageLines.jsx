@@ -32,6 +32,7 @@ export default function SoloImageContentImageLines(props) {
   return (
     <div className="bg-slate-50/50 min-h-screen">
       {/* Mobile-First Hero Section */}
+      {/* Hero photos keep their own shape (portraits of the doctor stay portrait), capped in height and cropped from the top. */}
       <section className="relative overflow-hidden pt-6 pb-8 sm:pt-10 sm:pb-12 md:pt-16 md:pb-16 bg-gradient-to-b from-slate-100/80 via-white to-slate-50/60 border-b border-slate-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-14 lg:items-center">
@@ -47,11 +48,11 @@ export default function SoloImageContentImageLines(props) {
 
               {/* On mobile, show hero image directly below title */}
               <div className="w-full my-4 sm:my-5 lg:hidden order-2">
-                <div className="relative overflow-hidden rounded-2xl bg-slate-200 shadow-md border-2 border-white ring-1 ring-slate-200/80">
+                <div className="relative mx-auto max-w-md overflow-hidden rounded-2xl bg-slate-200 shadow-md border-2 border-white ring-1 ring-slate-200/80">
                   <img
                     src={featuredImage}
                     alt={featuredAlt}
-                    className="w-full h-auto aspect-[16/10] sm:aspect-[4/3] object-cover object-top"
+                    className="w-full h-auto max-h-[26rem] object-cover object-top"
                   />
                 </div>
               </div>
@@ -82,12 +83,12 @@ export default function SoloImageContentImageLines(props) {
             </div>
 
             <div className="hidden lg:block lg:col-span-5 order-2">
-              <div className="relative mx-auto w-full max-w-lg">
+              <div className="relative mx-auto w-full max-w-md">
                 <div className="relative overflow-hidden rounded-3xl bg-slate-200 shadow-xl shadow-slate-900/10 border-4 border-white ring-1 ring-slate-200/80">
                   <img
                     src={featuredImage}
                     alt={featuredAlt}
-                    className="w-full h-auto aspect-[4/3] object-cover object-top transition duration-700 hover:scale-105"
+                    className="w-full h-auto max-h-[34rem] object-cover object-top transition duration-700 hover:scale-105"
                   />
                 </div>
               </div>
