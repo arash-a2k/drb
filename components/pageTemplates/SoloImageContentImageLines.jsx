@@ -51,7 +51,7 @@ export default function SoloImageContentImageLines(props) {
                   <img
                     src={featuredImage}
                     alt={featuredAlt}
-                    className="w-full h-auto aspect-[16/10] sm:aspect-[4/3] object-cover"
+                    className="w-full h-auto aspect-[16/10] sm:aspect-[4/3] object-cover object-top"
                   />
                 </div>
               </div>
@@ -87,7 +87,7 @@ export default function SoloImageContentImageLines(props) {
                   <img
                     src={featuredImage}
                     alt={featuredAlt}
-                    className="w-full h-auto aspect-[4/3] object-cover transition duration-700 hover:scale-105"
+                    className="w-full h-auto aspect-[4/3] object-cover object-top transition duration-700 hover:scale-105"
                   />
                 </div>
               </div>
