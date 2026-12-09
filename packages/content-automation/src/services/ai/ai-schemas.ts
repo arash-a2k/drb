@@ -91,10 +91,21 @@ export const persianPageSchema: Schema = {
 const quotedIssueSchema: Schema = {
   type: 'object',
   additionalProperties: false,
-  required: ['quote', 'reason'],
+  required: ['quote', 'reason', 'needsFix'],
   properties: {
     quote: { type: 'string' },
     reason: { type: 'string' },
+    needsFix: { type: 'boolean' },
+  },
+};
+
+const missingPointSchema: Schema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['point', 'aboutPricing'],
+  properties: {
+    point: { type: 'string' },
+    aboutPricing: { type: 'boolean' },
   },
 };
 
@@ -105,7 +116,7 @@ export const fidelityCheckSchema: Schema = {
   properties: {
     unsupportedClaims: { type: 'array', items: quotedIssueSchema },
     pricingContent: { type: 'array', items: quotedIssueSchema },
-    missingSourcePoints: stringArray,
+    missingSourcePoints: { type: 'array', items: missingPointSchema },
     meaningChanges: { type: 'array', items: quotedIssueSchema },
   },
 };

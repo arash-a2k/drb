@@ -102,12 +102,13 @@ type PersianPageOutput = {
   imageAltTextBrief: string[];
 };
 
-type QuotedIssue = { quote: string; reason: string };
+type QuotedIssue = { quote: string; reason: string; needsFix: boolean };
+type MissingPoint = { point: string; aboutPricing: boolean };
 
 type FidelityOutput = {
   unsupportedClaims: QuotedIssue[];
   pricingContent: QuotedIssue[];
-  missingSourcePoints: string[];
+  missingSourcePoints: MissingPoint[];
   meaningChanges: QuotedIssue[];
 };
 
@@ -300,12 +301,19 @@ function validatePersianPage(
   return output;
 }
 
+/**
+ * Only findings the reviewer says need a fix count. Pricing the writer left out
+ * on purpose is never an issue: the reviewer tags it, and it is dropped here.
+ */
 function listFidelityIssues(review: FidelityOutput): string[] {
+  const needsFix = (issue: QuotedIssue) => issue.needsFix !== false;
   return [
-    ...(review.unsupportedClaims || []).map((issue) => `Not supported by the dentist's text: "${issue.quote}" (${issue.reason})`),
-    ...(review.pricingContent || []).map((issue) => `Pricing guidance is not allowed: "${issue.quote}" (${issue.reason})`),
-    ...(review.missingSourcePoints || []).map((point) => `Missing from the page but in the dentist's text: ${point}`),
-    ...(review.meaningChanges || []).map((issue) => `Changes the dentist's meaning: "${issue.quote}" (${issue.reason})`),
+    ...(review.unsupportedClaims || []).filter(needsFix).map((issue) => `Not supported by the dentist's text: "${issue.quote}" (${issue.reason})`),
+    ...(review.pricingContent || []).filter(needsFix).map((issue) => `Pricing guidance is not allowed: "${issue.quote}" (${issue.reason})`),
+    ...(review.missingSourcePoints || [])
+      .filter((item) => typeof item === 'string' || !item.aboutPricing)
+      .map((item) => `Missing from the page but in the dentist's text: ${typeof item === 'string' ? item : item.point}`),
+    ...(review.meaningChanges || []).filter(needsFix).map((issue) => `Changes the dentist's meaning: "${issue.quote}" (${issue.reason})`),
   ];
 }
 

@@ -192,7 +192,10 @@ async function scenarioPreserveRejectsHeavyRewrite(): Promise<void> {
 async function scenarioFidelityLoopRewritesThenWarns(): Promise<void> {
   const flagged = {
     ...cleanReview,
-    unsupportedClaims: [{ quote: 'بدون درد', reason: 'The dentist never says the treatment is painless.' }],
+    unsupportedClaims: [{ quote: 'بدون درد', reason: 'The dentist never says the treatment is painless.', needsFix: true }],
+    // Noise the live reviewer produced: notes that need no fix, and pricing left out on purpose.
+    meaningChanges: [{ quote: 'انتخاب به دوام بستگی دارد', reason: 'Budget was dropped on purpose; no fix needed.', needsFix: false }],
+    missingSourcePoints: [{ point: 'Composite is cheaper', aboutPricing: true }],
   };
   const client = new ScriptedClient({
     'classify-page-type': [classifierReply],

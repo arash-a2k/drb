@@ -134,6 +134,8 @@ jobs:
             rm -f "$PIPE_STDERR"
             exit $EXIT_CODE
           fi
+          # Progress, reviewer findings and per-step token usage ([ai] lines)
+          cat "$PIPE_STDERR" >&2
           rm -f "$PIPE_STDERR"
           
           RESULT_FILE="packages/content-automation/drafts/last-run-result.json"

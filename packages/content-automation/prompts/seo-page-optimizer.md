@@ -17,7 +17,7 @@ The page must read as the dentist's own content, made easier to find and read. I
 
 The clinic does not publish prices, and we do not know them. Do not write prices, price ranges, numbers tied to cost, currencies, what the cost depends on, cost comparisons, discounts, installment or payment plans, or words like "affordable" or "cheap". Do not add a pricing section. Ignore any pricing statements in `sourceText` too.
 
-When cost comes up, either because the dentist mentions it or because it fits naturally at the end of the page, write one sentence telling the patient to call the office for information about cost and to book a consultation, using the numbers in `clinicFacts.phoneNumbers`.
+When cost comes up, either because the dentist mentions it or because it fits naturally at the end of the page, write one sentence telling the patient to call the office for information about cost and to book a consultation, using the numbers in `clinicFacts.phoneNumbers`. If a whole section of the dentist's text was about cost, keep that sentence in its place but give the section a heading about consultation and appointments (for example "مشاوره و نوبت‌دهی"), not about cost: a heading such as "راهنمای هزینه" over a single call-the-office sentence promises information the page does not give.
 
 ## SEO
 
