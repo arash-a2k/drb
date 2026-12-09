@@ -23,6 +23,7 @@ export const SEO_TARGETS: Record<string, SearchTargets> = {
   'teeth-whitening': { primary: 'بلیچینگ دندان زعفرانیه', related: ['بلیچینگ در زعفرانیه', 'سفید کردن دندان'] },
   'root-canal-treatment': { primary: 'عصب کشی دندان زعفرانیه', related: ['درمان ریشه دندان', 'عصب کشی در زعفرانیه'] },
   'gum-treatment': { primary: 'درمان لثه زعفرانیه', related: ['دکتر لثه در زعفرانیه', 'جراحی لثه'] },
+  'smile-makeover': { primary: 'طراحی لبخند زعفرانیه', related: ['طراحی لبخند', 'اسمایل دیزاین', 'لبخند هالیوودی'] },
 };
 
 /** Targets for a slug; "dental-laminates-2" uses the "dental-laminates" targets. */

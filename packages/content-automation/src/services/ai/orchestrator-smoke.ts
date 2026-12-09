@@ -222,7 +222,7 @@ function checkGuards(): void {
   assert(findPricingViolations(['Лечение начинается с оценки зубов. Для информации о стоимости позвоните в клинику.']).length === 0, 'Russian call-the-office sentence is allowed');
   assert(findPricingViolations(['Пациенты из Европы и Ближнего Востока.']).length === 0, 'Европа (Europe) is not the euro');
   assert(searchTargetsForSlug('dental-laminates-2')?.primary === 'لمینت دندان زعفرانیه', 'numbered slugs use their base slug\'s search targets');
-  assert(searchTargetsForSlug('smile-makeover') === undefined, 'slugs without Search Console data have no targets');
+  assert(searchTargetsForSlug('orthodontics') === undefined, 'slugs without Search Console data have no targets');
   assert(generateSeoSlug('بهترین دکتر پروتز فک') === 'dental-prosthetics', 'پروتز فک maps to the prosthetics page');
   assert(generateSeoSlug('درمان لثه') === 'gum-treatment', 'درمان لثه maps to the gum page');
   assert(generateSeoSlug('ایمپلنت و پروتز') === 'dental-implants', 'implant titles still map to implants');
