@@ -2,7 +2,7 @@
 
 A secure, private Telegram intake bot that enables authorized dental clinicians and administrators to create, preview, revise, and approve fully localized (`fa`, `en`, `ru`), SEO-optimized website pages for [dr-khatayee.com](https://dr-khatayee.com) directly from Telegram.
 
-The bot runs as a lightweight, stateless serverless container on **Google Cloud Run** ($0/month idle), while all heavy computation (image optimization, AI translation via Claude 3.7 Sonnet, static site generation, and preview hosting) is orchestrated asynchronously on **GitHub Actions**.
+The bot runs as a lightweight, stateless serverless container on **Google Cloud Run** ($0/month idle), while all heavy computation (image optimization, AI writing and translation via Claude Sonnet 5.5 and Haiku 5.5, static site generation, and preview hosting) is orchestrated asynchronously on **GitHub Actions**.
 
 ---
 
