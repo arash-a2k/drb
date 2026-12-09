@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { repoRoot } from '../shared/paths.ts';
-import type { Language, PageDraft } from '../shared/types.ts';
+import { parseContentMode, type ContentMode, type Language, type PageType } from '../shared/types.ts';
 import { generatePageDraft, type AiCompletionRequest, type AiModelClient, type PageDraftImageInput } from '../services/ai/orchestrator.ts';
 import { AnthropicModelClient } from '../services/ai/anthropic-client.ts';
 import { generatePage, validateDraft } from '../create-page.ts';
@@ -30,125 +30,55 @@ class MockCliModelClient implements AiModelClient {
       });
     }
 
-    if (request.task === 'seo-page-optimizer') {
+    if (request.task === 'seo-page-optimizer' || request.task === 'seo-light-edit') {
+      const input = request.input as { sourceText: string; imageCount: number };
       return JSON.stringify({
         title: this.title,
         seoTitle: `${this.title} | دکتر ختایی`,
         seoDescription: `${this.title} در زعفرانیه با مشاوره تخصصی دکتر بابک ختایی.`,
-        intro: `${this.title} برای ارتقای سلامت و زیبایی دندان با متدهای پیشرفته دندانپزشکی انجام می شود.`,
-        targetKeywords: [this.title, `${this.title} زعفرانیه`],
+        intro: input.sourceText,
+        targetKeywords: [this.title],
         sections: [
           {
             id: 'overview',
             title: `آشنایی با ${this.title}`,
-            content: `توضیحات و جزییات تخصصی درباره نحوه انجام و مزایای ${this.title}.`,
-            bold: [this.title],
+            content: input.sourceText,
+            bold: [],
           },
         ],
-        faq: [
-          {
-            question: `مزایای ${this.title} چیست؟`,
-            answer: 'مراقبت بهتر، ماندگاری بالا و زیبایی طبیعی لبخند.',
-          },
-        ],
-        pricingNote: 'برای استعلام هزینه به روز و مشاوره با مطب تماس حاصل فرمایید.',
-        pageTypeRecommendation: {
-          pageType: 'content-with-image-grid',
-          reason: 'Treatment service page with visual examples.',
-        },
-        imageAltTextBrief: [`تصویر مربوط به ${this.title}`],
+        faq: [],
+        imageAltTextBrief: Array.from({ length: input.imageCount }, () => `تصویر مربوط به ${this.title}`),
       });
     }
 
+    if (request.task === 'fidelity-check') {
+      return JSON.stringify({ unsupportedClaims: [], pricingContent: [], missingSourcePoints: [], meaningChanges: [] });
+    }
+
+    const input = request.input as { persianContent: { sections: Array<{ id: string }> }; imageCount: number };
+    const englishTitle = this.slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
     return JSON.stringify({
-      fa: {
-        title: this.title,
-        seoTitle: `${this.title} | دکتر ختایی`,
-        seoDescription: `${this.title} در زعفرانیه با مشاوره تخصصی دکتر بابک ختایی.`,
-        intro: `${this.title} برای ارتقای سلامت و زیبایی دندان انجام می شود.`,
-        sections: [
-          {
-            id: 'overview',
-            title: `آشنایی با ${this.title}`,
-            content: `توضیحات و جزییات تخصصی درباره ${this.title}.`,
-            bold: [this.title],
-          },
-          {
-            id: 'pricing-guidance',
-            title: 'راهنمای هزینه درمان',
-            content: 'برای استعلام هزینه دقیق و هماهنگی نوبت مشاوره با مطب دکتر ختایی تماس بگیرید.',
-            bold: ['هزینه درمان'],
-          },
-        ],
-        faq: [
-          {
-            question: `مزایای ${this.title} چیست؟`,
-            answer: 'مراقبت بهتر، ماندگاری بالا و زیبایی طبیعی لبخند.',
-          },
-        ],
-        tables: [],
-      },
       en: {
-        title: this.slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' '),
-        seoTitle: `${this.slug} | Dr. Khatayee Dental Clinic`,
-        seoDescription: `Specialized dental service in Zafaraniyeh with Dr. Babak Khatayee.`,
-        intro: `Modern dental treatments to improve smile aesthetics and oral health.`,
-        sections: [
-          {
-            id: 'overview',
-            title: 'Overview',
-            content: `Specialized treatment designed for long-lasting oral health and aesthetic results.`,
-            bold: ['Treatment'],
-          },
-          {
-            id: 'pricing-guidance',
-            title: 'Pricing Guidance',
-            content: 'For updated pricing and appointment booking, please contact our office.',
-            bold: ['pricing'],
-          },
-        ],
-        faq: [
-          {
-            question: 'How long does the treatment take?',
-            answer: 'Treatment length varies based on each patient’s clinical conditions.',
-          },
-        ],
-        tables: [],
+        title: englishTitle,
+        seoTitle: `${englishTitle} | Dr. Khatayee`,
+        seoDescription: 'Specialized dental service in Zaferaniyeh with Dr. Babak Khatayee.',
+        intro: 'Mock English intro.',
+        sections: input.persianContent.sections.map((section) => ({ id: section.id, title: 'Overview', content: 'Mock English content.', bold: [] })),
+        faq: [],
       },
       ru: {
-        title: this.title,
-        seoTitle: `${this.title} | Стоматология Доктора Хатаи`,
-        seoDescription: `Профессиональное стоматологическое лечение в Заферание у доктора Бабака Хатаи.`,
-        intro: `Современные методы стоматологического лечения для здоровья и гармонии улыбки.`,
-        sections: [
-          {
-            id: 'overview',
-            title: 'Обзор',
-            content: `Индивидуальный подход и современные технологии для достижения лучших результатов.`,
-            bold: ['Лечение'],
-          },
-          {
-            id: 'pricing-guidance',
-            title: 'Информация о стоимости',
-            content: 'Для получения актуальной информации о стоимости свяжитесь с клиникой.',
-            bold: ['стоимости'],
-          },
-        ],
-        faq: [
-          {
-            question: 'Сколько длится лечение?',
-            answer: 'Продолжительность лечения определяется индивидуально.',
-          },
-        ],
-        tables: [],
+        title: englishTitle,
+        seoTitle: `${englishTitle} | Доктор Хатаи`,
+        seoDescription: 'Стоматологическая услуга в Заферание у доктора Бабака Хатаи.',
+        intro: 'Тестовое введение.',
+        sections: input.persianContent.sections.map((section) => ({ id: section.id, title: 'Обзор', content: 'Тестовый текст.', bold: [] })),
+        faq: [],
       },
-      imageAlt: [
-        {
-          fa: `تصویر مربوط به ${this.title}`,
-          en: `Image illustrating ${this.slug}`,
-          ru: `Изображение процедуры ${this.title}`,
-        },
-      ],
+      imageAlt: Array.from({ length: input.imageCount }, () => ({
+        fa: `تصویر مربوط به ${this.title}`,
+        en: `Image illustrating ${englishTitle}`,
+        ru: `Изображение: ${englishTitle}`,
+      })),
     });
   }
 }
@@ -161,6 +91,7 @@ export type RunPipelineOptions = {
   sourceLanguage?: Language;
   pageGoal?: string;
   pageType?: PageType;
+  contentMode?: ContentMode;
   useMockAi?: boolean;
 };
 
@@ -170,6 +101,9 @@ export type PipelineResult = {
   pageType: string;
   navPlacement: string;
   canonicalPath: string;
+  contentMode: ContentMode;
+  /** Problems the fidelity reviewer still saw; listed in the PR for the clinician. */
+  reviewWarnings: string[];
   generatedFiles: string[];
   imagesCount: number;
 };
@@ -203,29 +137,30 @@ export async function runCreatePagePipeline(options: RunPipelineOptions): Promis
   }
 
   // 2. Select AI Client
+  const logger = {
+    info: (msg: unknown, ...args: unknown[]) => console.error(msg, ...args),
+    warn: (msg: unknown, ...args: unknown[]) => console.error(msg, ...args),
+    error: (msg: unknown, ...args: unknown[]) => console.error(msg, ...args),
+  };
   const client: AiModelClient = options.useMockAi || process.env.DRB_USE_MOCK_AI === '1'
     ? new MockCliModelClient(slug, title)
-    : new AnthropicModelClient();
+    : new AnthropicModelClient({ logger });
+  const contentMode = parseContentMode(options.contentMode);
 
   // 3. Generate Draft via Orchestrator
-  const draft: PageDraft = await generatePageDraft(
+  const { draft, report } = await generatePageDraft(
     {
       slug,
       pageTitle: title,
       sourceLanguage,
       sourceText: text,
+      contentMode,
       pageGoal: options.pageGoal,
       preferredPageType: options.pageType,
       images: draftImages,
     },
     client,
-    {
-      logger: {
-        info: (msg, ...args) => console.error(msg, ...args),
-        warn: (msg, ...args) => console.error(msg, ...args),
-        error: (msg, ...args) => console.error(msg, ...args),
-      },
-    },
+    { logger },
   );
 
   // 4. Validate & Create Page
@@ -249,6 +184,8 @@ export async function runCreatePagePipeline(options: RunPipelineOptions): Promis
     pageType: draft.pageType,
     navPlacement: draft.navPlacement,
     canonicalPath,
+    contentMode: report.contentMode,
+    reviewWarnings: report.reviewWarnings,
     generatedFiles,
     imagesCount: draftImages.length,
   };
@@ -268,6 +205,7 @@ function parseCliArgs(argv: string[]): RunPipelineOptions {
   let sourceLanguage: Language | undefined;
   let pageGoal: string | undefined;
   let pageType: PageType | undefined;
+  let contentMode: ContentMode | undefined;
   let useMockAi = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -293,12 +231,15 @@ function parseCliArgs(argv: string[]): RunPipelineOptions {
     } else if ((arg === '--page-type' || arg === '--format') && argv[i + 1]) {
       pageType = argv[i + 1] as PageType;
       i += 1;
+    } else if (arg === '--mode' && argv[i + 1]) {
+      contentMode = parseContentMode(argv[i + 1]);
+      i += 1;
     } else if (arg === '--mock') {
       useMockAi = true;
     }
   }
 
-  return { title, text, slug, images, sourceLanguage, pageGoal, pageType, useMockAi };
+  return { title, text, slug, images, sourceLanguage, pageGoal, pageType, contentMode, useMockAi };
 }
 
 const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

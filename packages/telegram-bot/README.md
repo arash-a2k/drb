@@ -2,7 +2,7 @@
 
 A secure, private Telegram intake bot that enables authorized dental clinicians and administrators to create, preview, revise, and approve fully localized (`fa`, `en`, `ru`), SEO-optimized website pages for [dr-khatayee.com](https://dr-khatayee.com) directly from Telegram.
 
-The bot runs as a lightweight, stateless serverless container on **Google Cloud Run** ($0/month idle), while all heavy computation (image optimization, AI translation via Claude 3.7 Sonnet, static site generation, and preview hosting) is orchestrated asynchronously on **GitHub Actions**.
+The bot runs as a lightweight, stateless serverless container on **Google Cloud Run** ($0/month idle), while all heavy computation (image optimization, AI writing and translation via Claude Sonnet 5.5 and Haiku 5.5, static site generation, and preview hosting) is orchestrated asynchronously on **GitHub Actions**.
 
 ---
 
@@ -20,6 +20,8 @@ The bot runs as a lightweight, stateless serverless container on **Google Cloud 
 6. [How to Use the Bot](#how-to-use-the-bot)
    - [Command Reference](#command-reference)
    - [Walkthrough: Creating a New Page](#walkthrough-creating-a-new-page)
+   - [Content Modes](#content-modes)
+   - [AI Models and Cost](#ai-models-and-cost)
    - [Walkthrough: Requesting Revisions](#walkthrough-requesting-revisions)
    - [Walkthrough: Clinical Approval & Publishing](#walkthrough-clinical-approval--publishing)
 7. [Operational Safeguards & Troubleshooting](#operational-safeguards--troubleshooting)
@@ -337,13 +339,50 @@ Dentist                         Telegram Bot                       GitHub Action
 
 1. **Start Draft:** Send `/newpage` to the bot.
 2. **Send Content:**
-   - Send the title or raw treatment notes in Persian. (The first line is treated as the tentative title).
+   - Send the title or raw treatment notes in Persian. The first line of the first message is treated as the tentative title.
+   - You can send the text in several messages: each one is added to the draft, in order (up to 12,000 characters). Photo captions are added too.
    - Send photos (before/after clinical pictures). You can send up to 10 photos.
-3. **Generate:** The bot presents an interactive summary card. Tap **🚀 Generate Preview**.
-4. **Wait ~90 seconds:** GitHub Actions downloads the high-res photos, optimizes them to WebP via `sharp`, invokes Claude 3.7 Sonnet for SEO copywriting and English/Russian translations, validates schemas, creates a draft PR, and deploys the static preview.
-5. **Inspect Preview:** The bot sends you a notification with:
+   - Once a draft has been sent for generation, new messages start a new draft; use `/revise` to change the generated page.
+3. **Choose a mode:** The summary card shows the current mode; tap the mode button to switch (see [Content Modes](#content-modes)).
+4. **Generate:** Tap **🚀 Generate Preview**.
+5. **Wait a few minutes:** GitHub Actions downloads the high-res photos, optimizes them to WebP via `sharp`, writes the Persian page with Claude, has a second Claude pass check it against your text, translates it to English and Russian, validates schemas, creates a draft PR, and deploys the static preview.
+6. **Inspect Preview:** The bot sends you a notification with:
    - Live preview link (e.g., `https://preview.dr-khatayee.com/fa/treatments/dental-implants`).
    - GitHub Draft PR link.
+
+---
+
+### Content Modes
+
+Each draft has a mode, chosen on the summary card before generating. The default is **🪶 Light Touch**.
+
+| Mode | What happens to your text | When to use it |
+|---|---|---|
+| 🪶 **Light Touch** (`preserve`) | Your sentences stay, in order and in your tone. The bot splits the text into sections with headings, fixes spelling and half-spaces, works in a few keywords, and writes the search title and description. A code check rejects output that keeps less than 80% of your words or adds more than a few headings' and keywords' worth of new ones. | You have written the page and want it published as you wrote it. |
+| ✍️ **SEO Rewrite** (`rewrite`) | The bot restructures your text into a full search-optimised page: intro summary, question-style headings, keywords, FAQ from your answers. Every fact must still come from your text. | You sent notes or a rough draft and want a polished page. |
+
+In both modes:
+- **A second AI pass checks the page against your text.** It looks for claims you did not make, points it left out, changed meaning, and pricing. If it finds problems, the page is rewritten once with that feedback. Anything still flagged after that is listed in the draft PR under "Fidelity reviewer notes", and the Telegram message tells you how many items there are.
+- **No pricing, ever.** The pages never state prices, ranges, cost factors, discounts, installments or "affordable/cheap" claims. Anything about cost becomes a sentence asking the patient to call the office, using the numbers in `translations/contact.json`. Code checks reject pricing in every language, and revisions that ask for prices are refused.
+- The Persian page is copied into the site by code; the translation step only produces English and Russian, so it cannot change the Persian.
+
+Revisions (`/revise`) keep the mode the page was created with.
+
+### AI Models and Cost
+
+Each pipeline step uses its own model. Override any of them with a GitHub repository variable (Settings → Secrets and variables → Actions → Variables); leave it unset to use the default.
+
+| Step | Default model | Repository variable |
+|---|---|---|
+| Choose page layout | `claude-haiku-5-5` | `ANTHROPIC_MODEL_CLASSIFY` |
+| Write the Persian page (both modes) | `claude-sonnet-5-5` | `ANTHROPIC_MODEL_WRITE` |
+| Check the page against your text | `claude-sonnet-5-5` | `ANTHROPIC_MODEL_REVIEW` |
+| Translate to English and Russian | `claude-sonnet-5-5` | `ANTHROPIC_MODEL_TRANSLATE` |
+| Apply `/revise` requests | `claude-sonnet-5-5` | `ANTHROPIC_MODEL_REVISE` |
+
+Expected cost is roughly $0.20 per page with the defaults (about $0.35 if `ANTHROPIC_MODEL_WRITE` is set to `claude-opus-5-5`). Every model call logs its token usage as `[ai] <step> model=... input_tokens=... output_tokens=...` in the workflow run, so the real cost can be checked there.
+
+The older `ANTHROPIC_MODEL` and `ANTHROPIC_MAX_TOKENS` variables are no longer read; delete them if they are set.
 
 ---
 
@@ -353,7 +392,7 @@ If the preview needs modifications (e.g. copy adjustments, emphasis on materials
 
 1. Type:
    ```text
-   /revise make the hero subtitle shorter and highlight the 10-year warranty in the pricing section
+   /revise make the introduction shorter and mention that the treatment takes one session
    ```
 2. The bot rehydrates your session from the active GitHub PR, dispatches `bot-revise-page.yml`, and responds:
    ```text

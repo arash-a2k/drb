@@ -1,7 +1,9 @@
 import { Bot, InlineKeyboard, type Context } from 'grammy';
 import type { BotConfig } from './config.ts';
 import {
+  type ContentMode,
   type UserDraft,
+  DEFAULT_CONTENT_MODE,
   getDraft,
   saveDraft,
   deleteDraft,
@@ -31,6 +33,24 @@ const dentistCommands = [
 
 export type UserSession = UserDraft;
 
+/** GitHub caps workflow_dispatch inputs at 65,535 characters in total; stay well below it. */
+export const MAX_SOURCE_TEXT_CHARS = 12000;
+
+async function startNewDraft(config: BotConfig, userId: number, chatId?: string, contentMode?: ContentMode): Promise<UserDraft> {
+  const newDraft: UserDraft = {
+    draftId: `d-${Date.now().toString(36)}-${userId}`,
+    userId,
+    chatId,
+    photoFileIds: [],
+    contentMode,
+    status: 'draft',
+    updatedAt: new Date().toISOString(),
+  };
+  await saveDraft(config.storageBucket, newDraft);
+  await setUserActiveDraftId(config.storageBucket, userId, newDraft.draftId);
+  return newDraft;
+}
+
 async function getOrCreateDraft(config: BotConfig, userId: number, chatId?: string): Promise<UserDraft> {
   const activeId = await getUserActiveDraftId(config.storageBucket, userId);
   if (activeId) {
@@ -40,19 +60,43 @@ async function getOrCreateDraft(config: BotConfig, userId: number, chatId?: stri
       return existing;
     }
   }
-
-  const newDraft: UserDraft = {
-    draftId: `d-${Date.now().toString(36)}-${userId}`,
-    userId,
-    chatId,
-    photoFileIds: [],
-    status: 'draft',
-    updatedAt: new Date().toISOString(),
-  };
-  await saveDraft(config.storageBucket, newDraft);
-  await setUserActiveDraftId(config.storageBucket, userId, newDraft.draftId);
-  return newDraft;
+  return startNewDraft(config, userId, chatId);
 }
+
+/**
+ * Draft that new text and photos should go into. Once a draft has been sent for generation, new
+ * content starts a fresh draft instead of silently changing the page that is being built.
+ */
+async function getDraftForNewContent(
+  config: BotConfig,
+  userId: number,
+  chatId?: string,
+): Promise<{ draft: UserDraft; startedNew: boolean }> {
+  const draft = await getOrCreateDraft(config, userId, chatId);
+  if (draft.status === 'draft' || draft.status === 'failed') {
+    return { draft, startedNew: false };
+  }
+  return { draft: await startNewDraft(config, userId, chatId, draft.contentMode), startedNew: true };
+}
+
+/**
+ * Adds a message to the draft's text. Dentists often send their notes in several messages,
+ * so every message is kept, in order. Returns false if the text would become too long.
+ */
+export function appendDraftText(draft: UserDraft, message: string): boolean {
+  const text = message.trim();
+  if (!text) return true;
+  const combined = draft.text ? `${draft.text}\n\n${text}` : text;
+  if (combined.length > MAX_SOURCE_TEXT_CHARS) return false;
+  draft.text = combined;
+  if (!draft.title) {
+    draft.title = text.split('\n').map((line) => line.trim()).find(Boolean);
+  }
+  return true;
+}
+
+const NEW_DRAFT_NOTICE = '🆕 Your previous page was already sent for generation, so this starts a new page draft.\nTo change the page you already generated, use /revise <notes>.';
+const TEXT_TOO_LONG_NOTICE = `⚠️ That message would make the page text longer than ${MAX_SOURCE_TEXT_CHARS} characters, so it was not added. Send /newpage to start over, or generate the page with the text so far.`;
 
 function getUserId(ctx: Context): number | undefined {
   return ctx.from?.id;
@@ -124,6 +168,20 @@ export async function dispatchWorkflow(
   }
 }
 
+const contentModeLabels: Record<ContentMode, string> = {
+  preserve: '🪶 Light Touch',
+  rewrite: '✍️ SEO Rewrite',
+};
+
+const contentModeDescriptions: Record<ContentMode, string> = {
+  preserve: 'keeps your text, adds headings and light SEO edits',
+  rewrite: 'restructures your text into a full SEO page, using only your facts',
+};
+
+function draftContentMode(draft: UserDraft): ContentMode {
+  return draft.contentMode || DEFAULT_CONTENT_MODE;
+}
+
 const formatLabels: Record<string, string> = {
   'content-with-image-grid': '🖼️ Treatment (Grid)',
   'solo-image-content-lines': '🌟 Hero with Sections',
@@ -136,6 +194,9 @@ function buildIntakeCard(session: UserSession): { text: string; keyboard: Inline
   const titleText = session.title ? `📝 *Title:* ${session.title}` : '📝 *Title:* _(Send text to set)_';
   const photoText = `📸 *Photos:* ${session.photoFileIds.length} uploaded`;
   const formatText = `🎨 *Layout:* ${session.pageType ? (formatLabels[session.pageType] || session.pageType) : '⚡ Auto (AI Recommended)'}`;
+  const mode = draftContentMode(session);
+  const modeText = `🧭 *Mode:* ${contentModeLabels[mode]} (${contentModeDescriptions[mode]})`;
+  const charsText = session.text ? `🧾 *Text:* ${session.text.length} characters` : '';
   const slug = session.activeSlug && !/^page-\d+$/.test(session.activeSlug)
     ? session.activeSlug
     : generateSeoSlug(session.title || '', session.text || '');
@@ -147,12 +208,14 @@ function buildIntakeCard(session: UserSession): { text: string; keyboard: Inline
     titleText,
     photoText,
     formatText,
+    modeText,
   ];
+  if (charsText) textLines.push(charsText);
   if (slugText) textLines.push(slugText);
   textLines.push(
     '',
     session.title
-      ? 'Tap *Generate Preview* when ready, or customize layout below.'
+      ? 'Send more messages to add to the text. Tap *Generate Preview* when ready, or change mode and layout below.'
       : 'Send your page description or treatment details to begin.'
   );
   const text = textLines.join('\n');
@@ -161,7 +224,10 @@ function buildIntakeCard(session: UserSession): { text: string; keyboard: Inline
   if (session.title || session.text) {
     keyboard.text('🚀 Generate Preview', `action:generate:${session.draftId}`).row();
   }
+  const otherMode: ContentMode = mode === 'preserve' ? 'rewrite' : 'preserve';
   keyboard
+    .text(`🧭 Switch to ${contentModeLabels[otherMode]}`, `action:set_mode:${session.draftId}:${otherMode}`)
+    .row()
     .text(`🎨 Layout: ${session.pageType ? (formatLabels[session.pageType] || session.pageType) : 'Auto ▾'}`, `action:choose_format:${session.draftId}`)
     .row()
     .text('❌ Clear Draft', `action:cancel:${session.draftId}`);
@@ -220,19 +286,9 @@ export function createTelegramBot(config: BotConfig): Bot {
   bot.command('newpage', async (ctx) => {
     const userId = getUserId(ctx);
     if (userId) {
-      const draftId = `d-${Date.now().toString(36)}-${userId}`;
-      const newDraft: UserDraft = {
-        draftId,
-        userId,
-        chatId: ctx.chat ? String(ctx.chat.id) : undefined,
-        photoFileIds: [],
-        status: 'draft',
-        updatedAt: new Date().toISOString(),
-      };
-      await saveDraft(config.storageBucket, newDraft);
-      await setUserActiveDraftId(config.storageBucket, userId, draftId);
+      await startNewDraft(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
     }
-    await ctx.reply('New page draft started. Send your treatment notes, title, and photos.');
+    await ctx.reply('New page draft started. Send your treatment notes (in one or more messages), title, and photos.');
   });
 
   bot.command('cancel', async (ctx) => {
@@ -371,11 +427,12 @@ export function createTelegramBot(config: BotConfig): Bot {
   bot.command('approve', async (ctx) => {
     const userId = getUserId(ctx);
     const chatId = ctx.chat ? String(ctx.chat.id) : undefined;
-    const session = userId ? userSessions.get(userId) : undefined;
+    const activeId = userId ? await getUserActiveDraftId(config.storageBucket, userId) : undefined;
+    const draft = activeId ? await getDraft(config.storageBucket, activeId) : undefined;
 
     // Rehydrate PR from GitHub if needed
     const activePr = await findActiveBotPR(config, {
-      slug: session?.activeSlug,
+      slug: draft?.activeSlug,
       chatId,
     });
 
@@ -514,6 +571,7 @@ export function createTelegramBot(config: BotConfig): Bot {
         photo_file_ids: photoFileIds,
         slug: computedSlug,
         page_type: draft.pageType || '',
+        content_mode: draftContentMode(draft),
       });
 
       draft.status = 'dispatched';
@@ -524,7 +582,7 @@ export function createTelegramBot(config: BotConfig): Bot {
         .text('🔄 Re-run Preview', `action:generate:${draft.draftId}`);
 
       await ctx.reply(
-        `⏳ *Job started!* Building your page for *${title}* and deploying the preview...\nTakes ~90 seconds. You will receive the preview link here once ready.`,
+        `⏳ *Job started!* Building your page for *${title}* in ${contentModeLabels[draftContentMode(draft)]} mode and deploying the preview...\nTakes a few minutes. You will receive the preview link here once ready.`,
         { reply_markup: rerunKeyboard, parse_mode: 'Markdown' }
       );
     } catch (err) {
@@ -537,6 +595,23 @@ export function createTelegramBot(config: BotConfig): Bot {
         reply_markup: retryKeyboard,
       });
     }
+  });
+
+  bot.callbackQuery(/^action:set_mode:(.+):(preserve|rewrite)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const draftId = ctx.match[1];
+    const mode = ctx.match[2] as ContentMode;
+    const draft = await getDraft(config.storageBucket, draftId);
+    if (!draft) {
+      await ctx.reply('Draft not found. Send /newpage to start.');
+      return;
+    }
+
+    draft.contentMode = mode;
+    await saveDraft(config.storageBucket, draft);
+
+    const card = buildIntakeCard(draft);
+    await ctx.editMessageText(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 
   bot.callbackQuery(/^action:choose_format:(.+)$/, async (ctx) => {
@@ -620,7 +695,8 @@ export function createTelegramBot(config: BotConfig): Bot {
     const userId = getUserId(ctx);
     if (!userId) return;
 
-    const draft = await getOrCreateDraft(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
+    const { draft, startedNew } = await getDraftForNewContent(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
+    if (startedNew) await ctx.reply(NEW_DRAFT_NOTICE);
     const photos = ctx.message.photo;
     const highestResPhoto = photos[photos.length - 1];
 
@@ -632,11 +708,8 @@ export function createTelegramBot(config: BotConfig): Bot {
       draft.photoFileIds.push(highestResPhoto.file_id);
     }
 
-    if (ctx.message.caption && !draft.text) {
-      const caption = ctx.message.caption.trim();
-      const lines = caption.split('\n').filter(Boolean);
-      draft.title = lines[0];
-      draft.text = caption;
+    if (ctx.message.caption && !appendDraftText(draft, ctx.message.caption)) {
+      await ctx.reply(TEXT_TOO_LONG_NOTICE);
     }
 
     await saveDraft(config.storageBucket, draft);
@@ -656,10 +729,12 @@ export function createTelegramBot(config: BotConfig): Bot {
       return;
     }
 
-    const draft = await getOrCreateDraft(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
-    const lines = text.split('\n').filter(Boolean);
-    draft.title = lines[0];
-    draft.text = text;
+    const { draft, startedNew } = await getDraftForNewContent(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
+    if (startedNew) await ctx.reply(NEW_DRAFT_NOTICE);
+    if (!appendDraftText(draft, text)) {
+      await ctx.reply(TEXT_TOO_LONG_NOTICE);
+      return;
+    }
 
     await saveDraft(config.storageBucket, draft);
     const card = buildIntakeCard(draft);

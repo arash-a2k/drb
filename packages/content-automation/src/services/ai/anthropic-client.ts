@@ -1,122 +1,109 @@
-import type { AiCompletionRequest, AiModelClient } from './orchestrator.ts';
+import Anthropic from '@anthropic-ai/sdk';
+import type { AiCompletionRequest, AiModelClient, AiTask } from './orchestrator.ts';
+
+type Effort = 'low' | 'medium' | 'high';
+
+type StepSettings = {
+  /** Environment variable that overrides the model for this step (e.g. a GitHub Actions repo variable). */
+  modelEnv: string;
+  defaultModel: string;
+  effort: Effort;
+  maxTokens: number;
+};
+
+/**
+ * Model per pipeline step. Writing, checking and translating Persian medical content need a strong model;
+ * choosing a page layout does not. Override any step with its environment variable, no code change needed.
+ */
+export const stepSettings: Record<AiTask, StepSettings> = {
+  'classify-page-type': { modelEnv: 'ANTHROPIC_MODEL_CLASSIFY', defaultModel: 'claude-haiku-5-5', effort: 'low', maxTokens: 8000 },
+  'seo-page-optimizer': { modelEnv: 'ANTHROPIC_MODEL_WRITE', defaultModel: 'claude-sonnet-5-5', effort: 'high', maxTokens: 32000 },
+  'seo-light-edit': { modelEnv: 'ANTHROPIC_MODEL_WRITE', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 32000 },
+  'fidelity-check': { modelEnv: 'ANTHROPIC_MODEL_REVIEW', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 16000 },
+  'translate-page': { modelEnv: 'ANTHROPIC_MODEL_TRANSLATE', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 32000 },
+  'revise-page': { modelEnv: 'ANTHROPIC_MODEL_REVISE', defaultModel: 'claude-sonnet-5-5', effort: 'high', maxTokens: 32000 },
+};
+
+export function resolveModel(task: AiTask, env: NodeJS.ProcessEnv = process.env): string {
+  const settings = stepSettings[task];
+  return env[settings.modelEnv]?.trim() || settings.defaultModel;
+}
 
 export type AnthropicClientOptions = {
   apiKey?: string;
-  model?: string;
-  maxTokens?: number;
-  temperature?: number;
-  apiBaseUrl?: string;
+  logger?: Pick<Console, 'info' | 'warn' | 'error'>;
 };
 
+function buildUserMessage(request: AiCompletionRequest): string {
+  const parts = [
+    'Task input (JSON):',
+    '```json',
+    JSON.stringify(request.input, null, 2),
+    '```',
+  ];
+  if (request.feedback) {
+    parts.push(
+      '',
+      'Your previous answer to this task was rejected by an automated check:',
+      request.feedback,
+      'Fix every problem listed above and return the complete answer again.',
+    );
+  }
+  return parts.join('\n');
+}
+
 export class AnthropicModelClient implements AiModelClient {
-  private readonly apiKey: string;
-  private readonly model: string;
-  private readonly maxTokens: number;
-  private readonly temperature: number;
-  private readonly apiBaseUrl: string;
+  private readonly client: Anthropic;
+  private readonly logger?: Pick<Console, 'info' | 'warn' | 'error'>;
 
   constructor(options: AnthropicClientOptions = {}) {
     const apiKey = options.apiKey || process.env.ANTHROPIC_API_KEY;
     if (!apiKey) {
       throw new Error('ANTHROPIC_API_KEY is required to initialize AnthropicModelClient');
     }
-    this.apiKey = apiKey;
-    this.model = options.model || process.env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001';
-    this.maxTokens = options.maxTokens ?? (process.env.ANTHROPIC_MAX_TOKENS ? parseInt(process.env.ANTHROPIC_MAX_TOKENS, 10) : 16384);
-    this.temperature = options.temperature ?? 0.2;
-    this.apiBaseUrl = options.apiBaseUrl || 'https://api.anthropic.com/v1/messages';
+    this.client = new Anthropic({ apiKey });
+    this.logger = options.logger;
   }
 
   async completeJson(request: AiCompletionRequest): Promise<string> {
-    const content = [
-      request.prompt,
-      '',
-      'Task Input Data (JSON):',
-      '```json',
-      JSON.stringify(request.input, null, 2),
-      '```',
-      '',
-      'Return ONLY the valid JSON object adhering to the schema above. Do not include any explanation, conversational text, or wrapper commentary.',
-    ].join('\n');
+    const settings = stepSettings[request.task];
+    const model = resolveModel(request.task);
 
-    const response = await fetch(this.apiBaseUrl, {
-      method: 'POST',
-      headers: {
-        'x-api-key': this.apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
+    const stream = this.client.beta.messages.stream({
+      model,
+      max_tokens: settings.maxTokens,
+      // On a safety decline, the API re-runs the request on a fallback model it picks; models without
+      // fallback support simply run alone.
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system: request.prompt,
+      messages: [{ role: 'user', content: buildUserMessage(request) }],
+      output_config: {
+        effort: settings.effort,
+        ...(request.schema ? { format: { type: 'json_schema' as const, schema: request.schema } } : {}),
       },
-      body: JSON.stringify({
-        model: this.model,
-        max_tokens: this.maxTokens,
-        temperature: this.temperature,
-        stream: true,
-        messages: [
-          {
-            role: 'user',
-            content,
-          },
-        ],
-      }),
     });
+    const message = await stream.finalMessage();
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      let errorDetail = errorText;
-      try {
-        const errorJson = JSON.parse(errorText);
-        errorDetail = errorJson.error?.message || errorText;
-      } catch {
-        // use raw text
-      }
-      throw new Error(`Anthropic API error (${response.status}): ${errorDetail}`);
+    this.logger?.info(
+      `[ai] ${request.task} model=${message.model} input_tokens=${message.usage.input_tokens} output_tokens=${message.usage.output_tokens} stop=${message.stop_reason}`,
+    );
+
+    if (message.stop_reason === 'refusal') {
+      const details = message.stop_details;
+      throw new Error(`Model declined the ${request.task} request${details?.category ? ` (${details.category})` : ''}`);
+    }
+    if (message.stop_reason === 'max_tokens') {
+      throw new Error(`Model output for ${request.task} hit the ${settings.maxTokens}-token limit and was cut off`);
     }
 
-    if (!response.body) {
-      throw new Error('Anthropic API returned an empty response body');
+    const text = message.content
+      .filter((block): block is Anthropic.Beta.BetaTextBlock => block.type === 'text')
+      .map((block) => block.text)
+      .join('');
+    if (!text.trim()) {
+      throw new Error(`Model returned no text for ${request.task}`);
     }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let accumulatedText = '';
-    let stopReason: string | undefined;
-    let buffer = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
-
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed.startsWith('data: ')) continue;
-        const dataStr = trimmed.slice(6);
-        if (dataStr === '[DONE]') continue;
-        try {
-          const event = JSON.parse(dataStr);
-          if (event.type === 'content_block_delta' && event.delta?.text) {
-            accumulatedText += event.delta.text;
-          } else if (event.type === 'message_delta') {
-            if (event.delta?.stop_reason) {
-              stopReason = event.delta.stop_reason;
-            }
-          }
-        } catch {
-          // ignore unparseable SSE chunk
-        }
-      }
-    }
-
-    if (stopReason === 'max_tokens') {
-      throw new Error(`Anthropic completion reached max_tokens (${this.maxTokens}) limit and was truncated`);
-    }
-
-    if (!accumulatedText.trim()) {
-      throw new Error('Anthropic API returned an empty or invalid text response');
-    }
-
-    return accumulatedText;
+    return text;
   }
 }

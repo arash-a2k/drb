@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createTelegramBot, checkAndRecordRateLimit } from './bot.ts';
+import { createTelegramBot, checkAndRecordRateLimit, appendDraftText, MAX_SOURCE_TEXT_CHARS } from './bot.ts';
 import { loadConfig } from './config.ts';
 
 function assert(condition: unknown, message: string): void {
@@ -76,6 +76,17 @@ async function main(): Promise<void> {
   await deleteDraft(undefined, 'smoke-test-draft');
   const deletedDraft = await getDraft(undefined, 'smoke-test-draft');
   assert(deletedDraft === undefined, 'draft should be deleted');
+
+  // Text sent in several messages is kept in full, in order; the first line becomes the title
+  const multiMessageDraft = { draftId: 'append-test', userId: 1001, photoFileIds: [], status: 'draft' as const, updatedAt: '' } as {
+    draftId: string; userId: number; photoFileIds: string[]; status: 'draft'; updatedAt: string; title?: string; text?: string;
+  };
+  assert(appendDraftText(multiMessageDraft, 'کامپوزیت ونیر\nروشی برای اصلاح فرم دندان'), 'first message should be added');
+  assert(appendDraftText(multiMessageDraft, 'درمان در یک جلسه انجام می شود.'), 'second message should be added');
+  assert(multiMessageDraft.title === 'کامپوزیت ونیر', 'title should come from the first line of the first message');
+  assert(multiMessageDraft.text?.includes('روشی برای اصلاح فرم دندان') && multiMessageDraft.text?.endsWith('درمان در یک جلسه انجام می شود.'), 'both messages should be kept in order');
+  assert(!appendDraftText(multiMessageDraft, 'x'.repeat(MAX_SOURCE_TEXT_CHARS)), 'text over the limit should be refused');
+  assert(!multiMessageDraft.text?.includes('xxxx'), 'refused text should not be added');
 
   console.log('Telegram bot scaffold smoke check passed.');
 }

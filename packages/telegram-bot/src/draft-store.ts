@@ -1,5 +1,9 @@
 import { logger } from './logger.ts';
 
+/** `preserve` = Light Touch (keep the dentist's text), `rewrite` = SEO Rewrite. */
+export type ContentMode = 'preserve' | 'rewrite';
+export const DEFAULT_CONTENT_MODE: ContentMode = 'preserve';
+
 export type UserDraft = {
   draftId: string;
   userId: number;
@@ -10,6 +14,7 @@ export type UserDraft = {
   activeSlug?: string;
   activeBranch?: string;
   pageType?: string;
+  contentMode?: ContentMode;
   status: 'draft' | 'dispatching' | 'dispatched' | 'failed';
   lastDispatchedAt?: string;
   updatedAt: string;

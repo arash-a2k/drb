@@ -78,8 +78,8 @@ jobs:
         id: revise
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || secrets.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001' }}
-          ANTHROPIC_MAX_TOKENS: ${{ vars.ANTHROPIC_MAX_TOKENS || '16384' }}
+          # Optional model override (repo variable); empty means the code default (Sonnet 5.5).
+          ANTHROPIC_MODEL_REVISE: ${{ vars.ANTHROPIC_MODEL_REVISE }}
           IN_SLUG: ${{ inputs.slug }}
           IN_REVISION: ${{ inputs.revision_text }}
         run: |
@@ -97,11 +97,18 @@ jobs:
             rm -f "$PIPE_STDERR"
             exit $EXIT_CODE
           fi
+          cat "$PIPE_STDERR" >&2
           rm -f "$PIPE_STDERR"
 
           RESULT_FILE="packages/content-automation/drafts/last-revise-result.json"
           CANONICAL_PATH=$(node -p "require('./$RESULT_FILE').canonicalPath || ''")
           echo "canonical_path=$CANONICAL_PATH" >> "$GITHUB_OUTPUT"
+          # Multi-line safe: the summary is model-written text
+          {
+            echo "change_summary<<CHANGE_SUMMARY_EOF"
+            node -p "require('./$RESULT_FILE').changeSummary || ''"
+            echo "CHANGE_SUMMARY_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       # H1: Strict validation gate directly targeting the revised draft
       - name: Validate content
@@ -242,6 +249,7 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           DEPLOY_STATUS: ${{ steps.deploy_preview.outcome }}
           SLUG: ${{ inputs.slug }}
+          CHANGE_SUMMARY: ${{ steps.revise.outputs.change_summary }}
           PREVIEW_URL: ${{ steps.deploy_preview.outputs.preview_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -271,6 +279,8 @@ jobs:
             const slug = process.env.SLUG || "";
             const previewUrl = process.env.PREVIEW_URL || "";
             const runUrl = process.env.RUN_URL;
+            const changeSummary = (process.env.CHANGE_SUMMARY || "").trim();
+            const changeLine = changeSummary ? `📝 <b>Changes:</b> ${escapeHtml(changeSummary)}\n` : "";
 
             let errorDetail = "";
             if (fs.existsSync("/tmp/workflow-error.txt")) {
@@ -281,7 +291,7 @@ jobs:
 
             let text = "";
             if (jobStatus === "success" && deployStatus === "success") {
-              text = `🔄 <b>Preview Updated with Revisions!</b>\n\n📄 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n🔗 <b>Refreshed Preview:</b> ${previewUrl}\n\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
+              text = `🔄 <b>Preview Updated with Revisions!</b>\n\n📄 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n${changeLine}🔗 <b>Refreshed Preview:</b> ${previewUrl}\n\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
             } else if (errorDetail) {
               text = `❌ <b>Revision failed:</b>\n\n⚠️ ${escapeHtml(errorDetail)}\n\nCheck the GitHub Actions run for details:\n${runUrl}`;
             } else {

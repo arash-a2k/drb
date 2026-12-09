@@ -43,6 +43,13 @@
       "type": "string",
       "pattern": "^/[a-z0-9/-]+$"
     },
+    "contentMode": {
+      "type": "string",
+      "enum": ["rewrite", "preserve"]
+    },
+    "sourceText": {
+      "type": "string"
+    },
     "targetKeywords": {
       "type": "array",
       "items": {
