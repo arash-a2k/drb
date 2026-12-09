@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { repoRoot } from '../shared/paths.ts';
-import { runRevisePagePipeline } from './run-revise-page.ts';
+import { runRevisePagePipeline, validateRevision } from './run-revise-page.ts';
 import type { PageDraft } from '../shared/types.ts';
 
 function assert(condition: unknown, message: string): void {
@@ -100,6 +100,41 @@ async function main(): Promise<void> {
     for (const file of result.updatedFiles) {
       assert(fs.existsSync(file), `Expected generated file to exist: ${file}`);
     }
+
+    // Revisions that add pricing are rejected, even if the dentist asked for them
+    let pricingRejected = false;
+    try {
+      validateRevision(initialDraft, {
+        changeSummary: 'Added prices.',
+        content: {
+          ...initialDraft.content,
+          en: { ...initialDraft.content.en, intro: 'Composite veneers cost from $300 per tooth.' },
+        },
+        imageAlt: [],
+      });
+    } catch (error) {
+      pricingRejected = /pricing guidance/.test(String(error));
+    }
+    assert(pricingRejected, 'Revision adding prices should be rejected');
+
+    // Languages must stay structurally in step
+    let mismatchRejected = false;
+    try {
+      validateRevision(initialDraft, {
+        changeSummary: 'Added a section in Persian only.',
+        content: {
+          ...initialDraft.content,
+          fa: {
+            ...initialDraft.content.fa,
+            sections: [...initialDraft.content.fa.sections, { id: 'extra', title: 'بخش جدید', content: 'متن جدید', bold: [] }],
+          },
+        },
+        imageAlt: [],
+      });
+    } catch (error) {
+      mismatchRejected = /same number of sections/.test(String(error));
+    }
+    assert(mismatchRejected, 'Revision with mismatched sections across languages should be rejected');
 
     console.log('Revision pipeline smoke check passed successfully.');
   } finally {

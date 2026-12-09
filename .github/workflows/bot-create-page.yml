@@ -27,6 +27,14 @@ on:
         description: 'Preferred page layout format (optional)'
         required: false
         type: string
+      content_mode:
+        description: 'preserve = Light Touch (keep the dentist text), rewrite = SEO Rewrite'
+        required: false
+        default: 'preserve'
+        type: choice
+        options:
+          - preserve
+          - rewrite
 
 permissions:
   contents: write
@@ -88,14 +96,19 @@ jobs:
         id: generate
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || secrets.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001' }}
-          ANTHROPIC_MAX_TOKENS: ${{ vars.ANTHROPIC_MAX_TOKENS || '16384' }}
+          # Optional per-step model overrides (repo variables); empty means the code default
+          # (Haiku 5.5 for layout choice, Sonnet 5.5 for writing, review and translation).
+          ANTHROPIC_MODEL_CLASSIFY: ${{ vars.ANTHROPIC_MODEL_CLASSIFY }}
+          ANTHROPIC_MODEL_WRITE: ${{ vars.ANTHROPIC_MODEL_WRITE }}
+          ANTHROPIC_MODEL_REVIEW: ${{ vars.ANTHROPIC_MODEL_REVIEW }}
+          ANTHROPIC_MODEL_TRANSLATE: ${{ vars.ANTHROPIC_MODEL_TRANSLATE }}
           IN_TITLE: ${{ inputs.title }}
           IN_TEXT: ${{ inputs.text }}
           IN_SLUG: ${{ inputs.slug }}
           IN_PAGE_TYPE: ${{ inputs.page_type }}
+          IN_CONTENT_MODE: ${{ inputs.content_mode || 'preserve' }}
         run: |
-          ARGS=("--title" "$IN_TITLE" "--text" "$IN_TEXT")
+          ARGS=("--title" "$IN_TITLE" "--text" "$IN_TEXT" "--mode" "$IN_CONTENT_MODE")
           
           if [ -n "$IN_SLUG" ]; then
             ARGS+=("--slug" "$IN_SLUG")
@@ -127,10 +140,14 @@ jobs:
           SLUG=$(node -p "require('./$RESULT_FILE').slug")
           PAGE_TYPE=$(node -p "require('./$RESULT_FILE').pageType")
           CANONICAL_PATH=$(node -p "require('./$RESULT_FILE').canonicalPath || ''")
+          CONTENT_MODE=$(node -p "require('./$RESULT_FILE').contentMode || ''")
+          REVIEW_WARNINGS_COUNT=$(node -p "(require('./$RESULT_FILE').reviewWarnings || []).length")
           
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
           echo "page_type=$PAGE_TYPE" >> "$GITHUB_OUTPUT"
           echo "canonical_path=$CANONICAL_PATH" >> "$GITHUB_OUTPUT"
+          echo "content_mode=$CONTENT_MODE" >> "$GITHUB_OUTPUT"
+          echo "review_warnings_count=$REVIEW_WARNINGS_COUNT" >> "$GITHUB_OUTPUT"
 
       # H1: Strict validation gate directly targeting the newly generated draft
       - name: Validate generated content
@@ -175,18 +192,69 @@ jobs:
           git commit -m "Add page: ${IN_SLUG}"
           git push origin "$BRANCH" --force
           
+          # Build the PR body from the run result, including anything the fidelity reviewer still flagged.
+          # NOTE: single-quoted node script: do not use single quotes inside it.
+          BODY_FILE=$(mktemp)
+          node -e '
+            const fs = require("fs");
+            const env = process.env;
+            const result = JSON.parse(fs.readFileSync("packages/content-automation/drafts/last-run-result.json", "utf8"));
+            const warnings = result.reviewWarnings || [];
+            const mode = result.contentMode === "rewrite"
+              ? "SEO Rewrite (restructured for search, facts only from the dentist text)"
+              : "Light Touch (the dentist text, lightly edited)";
+            const lines = [
+              "Automated page creation requested via Telegram.",
+              "",
+              `- **Slug:** \`${env.IN_SLUG}\``,
+              `- **Title:** ${env.IN_TITLE}`,
+              `- **Page Type:** ${env.IN_PAGE_TYPE}`,
+              `- **Content Mode:** ${mode}`,
+              `- **Canonical Path:** \`${env.IN_CANONICAL_PATH}\``,
+              `- **Telegram Chat ID:** ${env.CHAT_ID}`,
+              `- **Workflow Run:** ${env.SERVER_URL}/${env.REPOSITORY}/actions/runs/${env.RUN_ID}`,
+              "",
+            ];
+            if (warnings.length) {
+              lines.push(
+                "### ⚠️ Fidelity reviewer notes",
+                "An automated reviewer compared the page with the dentist text and still found these after the last rewrite. Check them before approving:",
+                "",
+                ...warnings.map((w) => `- ${w}`),
+                "",
+              );
+            } else {
+              lines.push(
+                "### ✅ Fidelity check",
+                "An automated reviewer compared the page with the dentist text and found no unsupported claims, pricing content or missing points.",
+                "",
+              );
+            }
+            lines.push(
+              "### 🩺 Clinical & Patient Privacy Checklist",
+              "- [ ] Patient consent verified for clinical photos.",
+              "- [ ] No patient identifiable information (PHI/names/records) in images or text.",
+              "- [ ] Medical claims and contraindications clinically accurate.",
+              "- [ ] No pricing information on the page.",
+              "- [ ] Approved by supervising clinician.",
+            );
+            process.stdout.write(lines.join("\n") + "\n");
+          ' > "$BODY_FILE"
+
           # Check if PR already exists for this branch
           EXISTING_PR=$(gh pr list --head "$BRANCH" --json url --jq '.[0].url' || true)
           if [ -n "$EXISTING_PR" ]; then
             PR_URL="$EXISTING_PR"
+            gh pr edit "$EXISTING_PR" --body-file "$BODY_FILE" || echo "Warning: could not update PR body"
           else
             PR_URL=$(gh pr create \
               --draft \
               --title "Add page: ${IN_SLUG}" \
-              --body "Automated page creation requested via Telegram.%0A%0A- **Slug:** \`${IN_SLUG}\`%0A- **Title:** ${IN_TITLE}%0A- **Page Type:** ${IN_PAGE_TYPE}%0A- **Canonical Path:** \`${IN_CANONICAL_PATH}\`%0A- **Telegram Chat ID:** ${CHAT_ID}%0A- **Workflow Run:** ${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}%0A%0A### 🩺 Clinical & Patient Privacy Checklist%0A- [ ] Patient consent verified for clinical photos.%0A- [ ] No patient identifiable information (PHI/names/records) in images or text.%0A- [ ] Medical claims and contraindications clinically accurate.%0A- [ ] Approved by supervising clinician." \
+              --body-file "$BODY_FILE" \
               --head "$BRANCH" \
               --base "master")
           fi
+          rm -f "$BODY_FILE"
           
           echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
@@ -299,6 +367,8 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           DEPLOY_STATUS: ${{ steps.deploy_preview.outcome }}
           SLUG: ${{ steps.generate.outputs.slug }}
+          CONTENT_MODE: ${{ steps.generate.outputs.content_mode }}
+          REVIEW_WARNINGS_COUNT: ${{ steps.generate.outputs.review_warnings_count }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
           PREVIEW_URL: ${{ steps.deploy_preview.outputs.preview_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -331,6 +401,11 @@ jobs:
             const previewUrl = process.env.PREVIEW_URL || "";
             const prUrl = process.env.PR_URL || "";
             const runUrl = process.env.RUN_URL;
+            const modeLabel = process.env.CONTENT_MODE === "rewrite" ? "✍️ SEO Rewrite" : "🪶 Light Touch";
+            const reviewWarnings = parseInt(process.env.REVIEW_WARNINGS_COUNT || "0", 10) || 0;
+            const reviewLine = reviewWarnings > 0
+              ? `\n⚠️ <b>The automated reviewer flagged ${reviewWarnings} item(s)</b> where the page may not match your text. They are listed in the PR; please check them before /approve.\n`
+              : "";
 
             let errorDetail = "";
             if (fs.existsSync("/tmp/workflow-error.txt")) {
@@ -341,7 +416,7 @@ jobs:
 
             let text = "";
             if (jobStatus === "success" && deployStatus === "success") {
-              text = `🎉 <b>Preview is Ready!</b>\n\n📄 <b>Title:</b> ${escapeHtml(title)}\n🔗 <b>Preview:</b> ${previewUrl}\n📦 <b>Draft PR:</b> ${prUrl}\n\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
+              text = `🎉 <b>Preview is Ready!</b>\n\n📄 <b>Title:</b> ${escapeHtml(title)}\n🧭 <b>Mode:</b> ${modeLabel}\n🔗 <b>Preview:</b> ${previewUrl}\n📦 <b>Draft PR:</b> ${prUrl}\n${reviewLine}\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
             } else if (errorDetail) {
               text = `❌ <b>Page generation failed:</b>\n\n⚠️ ${escapeHtml(errorDetail)}\n\nCheck the GitHub Actions run for details:\n${runUrl}`;
             } else {

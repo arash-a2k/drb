@@ -9,6 +9,21 @@ export type PageType =
   | 'treatment';
 export type NavPlacement = 'none' | 'main' | 'treatments';
 
+/**
+ * How much the AI may change the dentist's source text.
+ * - `rewrite`: restructure and expand for SEO, but every claim must come from the source.
+ * - `preserve`: keep the dentist's sentences, order and tone; light SEO edits only.
+ */
+export type ContentMode = 'rewrite' | 'preserve';
+export const contentModes: ContentMode[] = ['rewrite', 'preserve'];
+export const defaultContentMode: ContentMode = 'preserve';
+
+export function parseContentMode(value: unknown): ContentMode {
+  if (value === undefined || value === null || value === '') return defaultContentMode;
+  if (typeof value === 'string' && (contentModes as string[]).includes(value)) return value as ContentMode;
+  throw new Error(`Invalid content mode: ${String(value)} (expected one of ${contentModes.join(', ')})`);
+}
+
 export type ContentSectionDraft = {
   id: string;
   title: string;
@@ -52,6 +67,9 @@ export type PageDraft = {
   pageType: PageType;
   navPlacement: NavPlacement;
   canonicalPath?: string;
+  contentMode?: ContentMode;
+  /** The dentist's original text, kept so revisions can stay faithful to it. */
+  sourceText?: string;
   targetKeywords?: string[];
   content: Record<Language, PageContentDraft>;
   images: PageImageDraft[];

@@ -15,6 +15,7 @@
     "photos:download": "node --experimental-strip-types src/cli/download-telegram-photos.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "ajv": "^8.16.0",
     "sharp": "^0.35.3"
   }

@@ -4,9 +4,20 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { repoRoot } from '../shared/paths.ts';
-import type { PageDraft } from '../shared/types.ts';
+import { supportedLanguages, type Language, type PageContentDraft, type PageDraft } from '../shared/types.ts';
+import { loadClinicFacts } from '../shared/clinic.ts';
 import { generatePage, validateDraft } from '../create-page.ts';
 import { AnthropicModelClient } from '../services/ai/anthropic-client.ts';
+import { revisionSchema } from '../services/ai/ai-schemas.ts';
+import { assertNoPricing, collectVisibleText } from '../services/ai/content-guards.ts';
+import {
+  SEO_DESCRIPTION_MAX,
+  SEO_TITLE_MAX,
+  loadPrompt,
+  normalizeContent,
+  runAiStep,
+  type Logger,
+} from '../services/ai/orchestrator.ts';
 import { isSlugReserved, validateSlugFormat } from '../shared/slug.ts';
 
 export type RevisePipelineOptions = {
@@ -34,40 +45,103 @@ function findExistingDraft(slug: string): { draftPath: string; draft: PageDraft 
   return { draftPath, draft };
 }
 
+type RevisionOutput = {
+  changeSummary: string;
+  content: Record<Language, PageContentDraft>;
+  imageAlt: Array<Record<Language, string>>;
+};
+
+const stderrLogger: Logger = {
+  info: (msg, ...args) => console.error(msg, ...args),
+  warn: (msg, ...args) => console.error(msg, ...args),
+  error: (msg, ...args) => console.error(msg, ...args),
+};
+
+/** Only the text a reader sees is sent to the model; images, tables and the hero image stay code-controlled. */
+function editableContent(content: PageContentDraft) {
+  return {
+    title: content.title,
+    seoTitle: content.seoTitle,
+    seoDescription: content.seoDescription,
+    intro: content.intro,
+    sections: content.sections,
+    faq: content.faq || [],
+  };
+}
+
 /**
- * C3 Defense: Strictly freezes structural properties (slug, pageType, navPlacement, image src).
- * Only permits updating editable content fields (title, intro, sections, faq, tables, image alt).
+ * Validates the model's revision and keeps the three languages structurally in step.
+ * Throws with a specific reason so the retry can fix it.
  */
-function applySafeContentPatch(original: PageDraft, candidate: Partial<PageDraft>): PageDraft {
-  if (candidate.slug && candidate.slug !== original.slug) {
-    throw new Error(
-      `Security violation: Model attempted to modify immutable slug from "${original.slug}" to "${candidate.slug}"`
-    );
+export function validateRevision(original: PageDraft, output: RevisionOutput): RevisionOutput {
+  const content = {} as Record<Language, PageContentDraft>;
+  for (const lang of supportedLanguages) {
+    const revised = output.content?.[lang];
+    if (!revised) throw new Error(`Revision is missing the ${lang} content`);
+    const normalized = normalizeContent(revised);
+    if (!normalized.title || !normalized.seoTitle || !normalized.seoDescription || !normalized.sections.length) {
+      throw new Error(`Revised ${lang} content needs a title, seoTitle, seoDescription and at least one section`);
+    }
+    assertNoPricing(collectVisibleText(normalized), `Revised ${lang} content`);
+    content[lang] = normalized;
   }
 
-  const candidateContent = candidate.content;
+  const fa = content.fa;
+  if (fa.seoTitle.length >= SEO_TITLE_MAX || fa.seoDescription.length >= SEO_DESCRIPTION_MAX) {
+    throw new Error(`Revised fa seoTitle must be under ${SEO_TITLE_MAX} characters and seoDescription under ${SEO_DESCRIPTION_MAX}`);
+  }
+  for (const lang of ['en', 'ru'] as const) {
+    if (content[lang].sections.length !== fa.sections.length || (content[lang].faq || []).length !== (fa.faq || []).length) {
+      throw new Error(`Revised ${lang} content must have the same number of sections and FAQ items as the Persian content`);
+    }
+    content[lang] = {
+      ...content[lang],
+      sections: content[lang].sections.map((section, index) => ({ ...section, id: fa.sections[index].id })),
+    };
+  }
+
+  const imageAlt = Array.isArray(output.imageAlt) && output.imageAlt.length === (original.images || []).length
+    ? output.imageAlt
+    : (original.images || []).map((image) => image.alt);
+  assertNoPricing(imageAlt.flatMap((alt) => Object.values(alt || {})), 'Revised image alt text');
+
+  return { changeSummary: (output.changeSummary || '').trim(), content, imageAlt };
+}
+
+/**
+ * C3 Defense: structural properties (slug, page type, navigation, image sources, tables, hero image)
+ * stay exactly as they were; only reader-facing text and image alt text can change.
+ */
+function applySafeContentPatch(original: PageDraft, revision: RevisionOutput): PageDraft {
+  const patchLanguage = (lang: Language): PageContentDraft => {
+    const before = original.content[lang];
+    const after = revision.content[lang];
+    return {
+      ...after,
+      ...(before.heroImage ? { heroImage: before.heroImage } : {}),
+      tables: before.tables || [],
+    };
+  };
 
   return {
-    slug: original.slug, // Strictly code-controlled
-    sourceLanguage: original.sourceLanguage, // Strictly code-controlled
-    pageType: original.pageType, // Strictly code-controlled
-    navPlacement: original.navPlacement, // Strictly code-controlled
-    canonicalPath: original.canonicalPath, // Strictly code-controlled
-    targetKeywords: Array.isArray(candidate.targetKeywords) ? candidate.targetKeywords : original.targetKeywords,
+    ...original,
     content: {
-      fa: candidateContent?.fa ? { ...original.content.fa, ...candidateContent.fa } : original.content.fa,
-      en: candidateContent?.en ? { ...original.content.en, ...candidateContent.en } : original.content.en,
-      ru: candidateContent?.ru ? { ...original.content.ru, ...candidateContent.ru } : original.content.ru,
+      fa: patchLanguage('fa'),
+      en: patchLanguage('en'),
+      ru: patchLanguage('ru'),
     },
-    images: (original.images || []).map((img, idx) => ({
-      ...img,
-      // Only alt text can be revised; sourcePath and src are immutable
-      alt: candidate.images?.[idx]?.alt ? candidate.images[idx].alt : img.alt,
+    images: (original.images || []).map((image, index) => ({
+      ...image,
+      alt: revision.imageAlt[index] && revision.imageAlt[index].fa && revision.imageAlt[index].en && revision.imageAlt[index].ru
+        ? revision.imageAlt[index]
+        : image.alt,
     })),
   };
 }
 
-export async function runRevisePagePipeline(options: RevisePipelineOptions): Promise<{ slug: string; canonicalPath: string; updatedFiles: string[] }> {
+export async function runRevisePagePipeline(
+  options: RevisePipelineOptions,
+): Promise<{ slug: string; canonicalPath: string; updatedFiles: string[]; changeSummary: string }> {
   const { slug, revisionText, useMockAi } = options;
   if (!slug) throw new Error('Slug is required');
   if (!revisionText) throw new Error('Revision text is required');
@@ -75,43 +149,48 @@ export async function runRevisePagePipeline(options: RevisePipelineOptions): Pro
   const { draftPath, draft } = findExistingDraft(slug);
 
   let updatedDraft: PageDraft = draft;
+  let changeSummary = '';
 
   if (useMockAi || process.env.DRB_USE_MOCK_AI === '1') {
-    // Mock revision: safely update Persian intro
-    if (draft.content?.fa) {
-      const mockCandidate: Partial<PageDraft> = {
-        content: {
-          ...draft.content,
-          fa: {
-            ...draft.content.fa,
-            intro: `${draft.content.fa.intro} (ویرایش شده: ${revisionText})`,
-          },
-        },
-      };
-      updatedDraft = applySafeContentPatch(draft, mockCandidate);
-    }
-  } else {
-    const client = new AnthropicModelClient();
-    const prompt = `You are a medical SEO expert editor.
-You are given an existing website PageDraft in JSON format and a requested revision from the dentist.
-Dentist revision request: "${revisionText}"
-
-Update the PageDraft accordingly:
-- Apply the dentist's request across the relevant languages (fa, en, ru).
-- Keep all existing schema properties intact.
-- Retain valid medical terminology.
-- Output ONLY the updated PageDraft JSON object.`;
-
-    const rawJson = await client.completeJson({
-      task: 'seo-page-optimizer',
-      prompt,
-      input: draft,
-      attempt: 1,
+    // Mock revision: safely update the Persian intro
+    const mockRevision = validateRevision(draft, {
+      changeSummary: 'Mock revision of the Persian intro.',
+      content: {
+        ...draft.content,
+        fa: { ...draft.content.fa, intro: `${draft.content.fa.intro} (ویرایش شده: ${revisionText})` },
+      },
+      imageAlt: (draft.images || []).map((image) => image.alt),
     });
-
-    const parsed = JSON.parse(rawJson) as Partial<PageDraft>;
-    // Enforce C3 safe patch
-    updatedDraft = applySafeContentPatch(draft, parsed);
+    updatedDraft = applySafeContentPatch(draft, mockRevision);
+    changeSummary = mockRevision.changeSummary;
+  } else {
+    const client = new AnthropicModelClient({ logger: stderrLogger });
+    const facts = loadClinicFacts();
+    const revision = await runAiStep<RevisionOutput>(
+      client,
+      {
+        task: 'revise-page',
+        prompt: loadPrompt('revise-page.md'),
+        schema: revisionSchema,
+        input: {
+          revisionRequest: revisionText,
+          contentMode: draft.contentMode || 'rewrite',
+          sourceText: draft.sourceText || '',
+          clinicFacts: { doctor: facts.doctor, location: facts.location, phoneNumbers: facts.phoneNumbers },
+          currentContent: {
+            fa: editableContent(draft.content.fa),
+            en: editableContent(draft.content.en),
+            ru: editableContent(draft.content.ru),
+          },
+          currentImageAlt: (draft.images || []).map((image) => image.alt),
+        },
+      },
+      (output) => validateRevision(draft, output),
+      2,
+      stderrLogger,
+    );
+    updatedDraft = applySafeContentPatch(draft, revision);
+    changeSummary = revision.changeSummary;
   }
 
   // Validate updated draft
@@ -132,6 +211,7 @@ Update the PageDraft accordingly:
     slug,
     canonicalPath,
     updatedFiles,
+    changeSummary,
   };
 
   const draftsDir = path.join(repoRoot, 'packages/content-automation/drafts');
