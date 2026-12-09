@@ -27,6 +27,10 @@ When cost comes up, either because the dentist mentions it or because it fits na
 - Start each section with one plain sentence that states what the section is about, without marketing language. Headings may be phrased as the questions patients search for, if the section answers them.
 - FAQ: include questions only when the dentist's text answers them, and answer only from the text. Keep any questions the dentist wrote. An empty `faq` is fine.
 
+## Search targets
+
+`searchTargets`, when present, holds what patients type into Google for this treatment, taken from the clinic's Search Console. Put `primary` in `seoTitle`, and in `title` where it reads naturally. Use the `related` phrases in headings, the intro or `targetKeywords` only where the dentist's text covers that topic. They are search phrases, not facts: never add a claim to fit one in. When `searchTargets` is null, choose keywords from the dentist's text as usual.
+
 ## Clinic name, claims and booking
 
 - Write the doctor's name exactly as in `clinicFacts.doctor`: دکتر بابک ختایی (short form دکتر ختایی). Never write خطایی, even though patients search for that spelling; pages that misspell it are rejected.

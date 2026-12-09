@@ -16,6 +16,7 @@ import {
   type PageType,
 } from '../../shared/types.ts';
 import { classifierSchema, fidelityCheckSchema, persianPageSchema, translationSchema } from './ai-schemas.ts';
+import { searchTargetsForSlug } from '../../shared/seo-targets.ts';
 import { assertPublishable, assertPreservesSource, collectVisibleText, type OverlapReport } from './content-guards.ts';
 
 export type PageDraftImageInput = {
@@ -494,6 +495,7 @@ export async function generatePageDraft(
           imageCount,
           clinicFacts,
           seoGuide,
+          searchTargets: searchTargetsForSlug(input.slug) || null,
           ...previous,
         },
       },

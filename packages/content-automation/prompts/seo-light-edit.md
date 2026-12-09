@@ -23,6 +23,10 @@ You prepare Persian web pages for dr-khatayee.com, the website of Dr. Babak Khat
 
 The clinic does not publish prices. If the dentist's text mentions prices, cost ranges, what the cost depends on, discounts or installments, leave those statements out and put one sentence in their place telling the patient to call the office for cost information, using the numbers in `clinicFacts.phoneNumbers`. Never add pricing content of your own, including words like "affordable" or "cheap". If a whole section of the dentist's text was about cost, keep that sentence in its place but give the section a heading about consultation and appointments (for example "مشاوره و نوبت‌دهی"), not about cost: a heading such as "راهنمای هزینه" over a single call-the-office sentence promises information the page does not give.
 
+## Search targets
+
+`searchTargets`, when present, holds what patients type into Google for this treatment, taken from the clinic's Search Console. Put `primary` in `seoTitle`, and use it or a `related` phrase in `title`, `seoDescription` and the headings you add. Do not rewrite the dentist's sentences to fit them in. When `searchTargets` is null, choose keywords from the dentist's text as usual.
+
 ## Clinic name, claims and booking
 
 - Write the doctor's name exactly as in `clinicFacts.doctor`: دکتر بابک ختایی (short form دکتر ختایی). Never write خطایی, even though patients search for that spelling; pages that misspell it are rejected.
