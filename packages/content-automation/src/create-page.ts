@@ -168,14 +168,21 @@ export default function ${componentName}Page() {
 `;
 }
 
-function buildRedirectRoute(href: string): string {
+/** componentsPath: relative path from the redirect file to the components/ folder. */
+function buildRedirectRoute(href: string, componentsPath: string): string {
   return `import React from 'react';
-import { Redirect } from 'expo-router';
+import LanguageRedirect from '${componentsPath}/seo/LanguageRedirect';
 
+// Non-language URL: redirect to the default Persian page.
 export default function RedirectPage() {
-  return <Redirect href="${href}" />;
+  return <LanguageRedirect href="${href}" />;
 }
 `;
+}
+
+/** Menu labels stay short: drop the slogan after "|" in a page title. */
+function navLabel(title: string): string {
+  return title.split('|')[0].trim();
 }
 
 function buildTreatmentRoute(jsonFileName: string, templateImport: string, componentName: string): string {
@@ -244,7 +251,7 @@ function updateTreatmentNav(draft: PageDraft): string[] {
     const exists = navbar.dropdown.items.some((item) => item.link === link);
     if (!exists) {
       navbar.dropdown.items.push({
-        text: draft.content[lang].title,
+        text: navLabel(draft.content[lang].title),
         link,
       });
     }
@@ -264,7 +271,7 @@ function generateTreatmentPage(draft: PageDraft): string[] {
 
   const jsonChanged = writeFileIfChanged(jsonPath, `${JSON.stringify(buildPageJson(draft), null, 2)}\n`);
   const routeChanged = writeFileIfChanged(indexPath, buildTreatmentRoute(`${draft.slug}.json`, template.importPath, template.componentName));
-  const redirectChanged = writeFileIfChanged(redirectPath, buildRedirectRoute(`/fa/treatments/${draft.slug}`));
+  const redirectChanged = writeFileIfChanged(redirectPath, buildRedirectRoute(`/fa/treatments/${draft.slug}`, '../../../components'));
   if (jsonChanged) outputFiles.push(jsonPath);
   if (routeChanged) outputFiles.push(indexPath);
   if (redirectChanged) outputFiles.push(redirectPath);
@@ -288,7 +295,7 @@ function generateNormalPage(draft: PageDraft): string[] {
   const jsonChanged = writeFileIfChanged(jsonPath, `${JSON.stringify(buildPageJson(draft), null, 2)}\n`);
   const componentChanged = writeFileIfChanged(componentPath, buildNormalPageComponent(componentName, `${draft.slug}.json`));
   const routeChanged = writeFileIfChanged(langRoutePath, buildLanguageRoute(componentName, `../../pages/${draft.slug}/${componentName}`));
-  const redirectChanged = writeFileIfChanged(redirectPath, buildRedirectRoute(`/fa/${draft.slug}`));
+  const redirectChanged = writeFileIfChanged(redirectPath, buildRedirectRoute(`/fa/${draft.slug}`, '../components'));
   if (jsonChanged) outputFiles.push(jsonPath);
   if (componentChanged) outputFiles.push(componentPath);
   if (routeChanged) outputFiles.push(langRoutePath);

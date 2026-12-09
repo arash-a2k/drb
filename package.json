@@ -19,7 +19,7 @@
     "bot:dev": "npm --workspace @drb/telegram-bot run dev",
     "bot:smoke": "npm --workspace @drb/telegram-bot run smoke",
     "pre-export": "rm -rf public/assets/* && touch public/.nojekyll && cp -r assets/* public/assets/",
-    "pre-deploy": "expo export -p web",
+    "pre-deploy": "expo export -p web && node scripts/generate-seo-files.mjs dist",
     "deploy": "gh-pages -t -d dist --cname dr-khatayee.com"
   },
   "dependencies": {

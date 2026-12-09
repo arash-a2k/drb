@@ -41,6 +41,18 @@ jobs:
             echo "FATAL: Production build contains noindex meta tag!"
             exit 1
           fi
+
+          # SEO Gate: pages must be pre-rendered (search engines read this HTML).
+          # An empty <title> or a missing canonical means static rendering broke
+          # and every page would ship as an empty shell.
+          for page in dist/fa/index.html dist/en/index.html dist/fa/treatments/dental-implants.html; do
+            if ! grep -q '<title[^>]*>[^<][^<]*</title>' "$page" || ! grep -q 'rel="canonical"' "$page"; then
+              echo "FATAL: $page was not pre-rendered (empty title or no canonical)."
+              exit 1
+            fi
+          done
+          test -s dist/sitemap.xml || { echo "FATAL: dist/sitemap.xml missing"; exit 1; }
+          grep -q '^Sitemap: ' dist/robots.txt || { echo "FATAL: production robots.txt must list the sitemap"; exit 1; }
           
           echo "dr-khatayee.com" > dist/CNAME
           touch dist/.nojekyll

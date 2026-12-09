@@ -22,7 +22,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
 ]);
 
 export const DENTAL_SLUG_MAP: Array<{ keywords: string[]; slug: string }> = [
-  { keywords: ['کامپوزیت ونیر', 'ونیر کامپوزیت', 'کامپوزیت دندان', 'کامپوزیت', 'композитные виниры', 'композит'], slug: 'composite-veneers' },
+  { keywords: ['کامپوزیت ونیر', 'ونیر کامپوزیت', 'کامپوزیت دندان', 'کامپوزیت', 'композитные виниры', 'композит'], slug: 'composite-veneer' },
   { keywords: ['لمینت سرامیکی', 'لمینت دندان', 'ونیر سرامیکی', 'لمینت', 'керамические виниры', 'виниры', 'laminate'], slug: 'dental-laminates' },
   { keywords: ['ایمپلنت دیجیتال', 'دیجیتال ایمپلنت', 'digital implant'], slug: 'digital-dental-implants' },
   { keywords: ['ایمپلنت فوری', 'immediate implant'], slug: 'immediate-dental-implants' },

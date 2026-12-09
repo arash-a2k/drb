@@ -307,7 +307,7 @@
           },
           {
             "title": "در تماس باشید",
-            "descr": "به لیست مشترکین ما اضافه بشوید تا از جدیدترین اخبار و تخفیفات مطب با خبر شوید",
+            "descr": "به لیست مشترکین ما اضافه بشوید تا از جدیدترین اخبار مطب با خبر شوید",
             "buttonText": "ارسال"
           }
         ],
@@ -356,12 +356,12 @@
     "1": {
       "image": "teasers/laminet.jpg",
       "fa": {
-        "text": "            مزيت ونيرهاى لمينيت سراميكى عدم تغيير رنگ و مقاومت بيشتر آنها در مقابل فشار هاى جويدن است. ونيرهاى كامپوزيت مقرون به صرفه تر اما مقاومت كمترى دارند، مزيت آنها عدم نياز به قالب گيرى و كار در يك مرحله مي باشد.",
+        "text": "            مزيت ونيرهاى لمينيت سراميكى عدم تغيير رنگ و مقاومت بيشتر آنها در مقابل فشار هاى جويدن است. ونيرهاى كامپوزيت مقاومت كمترى دارند، مزيت آنها عدم نياز به قالب گيرى و كار در يك مرحله مي باشد.",
         "headline": "لمينيت "
       },
       "name": "laminet",
       "en": {
-        "text": "The advantage of ceramic laminate veneers is their non-discoloration and greater resistance to chewing pressures. Composite veneers are more affordable but less durable, with the advantage of not requiring one-step molding.",
+        "text": "The advantage of ceramic laminate veneers is their non-discoloration and greater resistance to chewing pressures. Composite veneers are less durable, with the advantage of not requiring one-step molding.",
         "headline": "Laminate Treatment "
       }
     },

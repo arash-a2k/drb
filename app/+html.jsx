@@ -12,8 +12,10 @@ body {
 
 export default function Root({ children }) {
 
+  // lang and dir are set per page by components/seo (Seo, LanguageRedirect).
+  // Expo's static renderer adds them after "<html ", so the tag needs one attribute.
   return (
-    <html lang='fa' dir='rtl'>
+    <html prefix="og: https://ogp.me/ns#">
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />

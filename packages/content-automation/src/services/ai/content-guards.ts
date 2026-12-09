@@ -18,7 +18,8 @@ const currencyPattern = new RegExp(
     'تومان', 'تومن', 'ریال',
     '\\$', '€', '£',
     `${NOT_LETTER_BEFORE}(?:usd|eur|dollars?|euros?|tomans?|rials?)(?![\\p{L}])`,
-    `${NOT_LETTER_BEFORE}(?:руб|доллар|евро)`,
+    // евро(?!п): the currency, not Европа (Europe)
+    `${NOT_LETTER_BEFORE}(?:руб|доллар|евро(?!п))`,
   ].join('|'),
   'iu',
 );
@@ -30,7 +31,13 @@ const pricingPhrasePattern = new RegExp(
     '(?:هزینه|قیمت)[^.!?؟\\n]{0,40}?(?:کمتر|بیشتر|زیاد|بالا|پایین|مناسب)',
     `${NOT_LETTER_BEFORE}(?:cheap(?:er|est)?|affordable|inexpensive|expensive|economical|cost[- ]effective|low[- ]cost|lower[- ]cost|budget[- ]friendly|discounts?)(?![\\p{L}])`,
     `${NOT_LETTER_BEFORE}costs?\\s+(?:less|more)(?![\\p{L}])`,
-    `${NOT_LETTER_BEFORE}(?:дешев|недорог|дорож|дорог[оа]|скидк|бюджетн|экономичн|доступн\\S*\\s+(?:по\\s+цене|вариант))`,
+    `${NOT_LETTER_BEFORE}(?:дешев|недорог|дорож|дорог[оа]|скидк|бюджет|экономичн|доступн\\S*\\s+(?:по\\s+цен|вариант)|(?:более|менее)\\s+доступн|по\\s+доступн\\S*\\s+цен)`,
+    // Budget as a factor in choosing treatment
+    'بودجه', `${NOT_LETTER_BEFORE}budgets?(?![\\p{L}])`,
+    // What the cost depends on ("the price depends on the number of teeth")
+    '(?:هزینه|قیمت)[^.!?؟\\n]{0,60}?(?:بستگی|وابسته|تعیین\\s*می\\s*شود)',
+    `${NOT_LETTER_BEFORE}(?:costs?|prices?|fees?)(?![\\p{L}])[^.!?\\n]{0,60}?${NOT_LETTER_BEFORE}(?:depends?|varies|vary)(?![\\p{L}])`,
+    `${NOT_LETTER_BEFORE}(?:стоимост|цен[аеуыо])[^.!?\\n]{0,60}?завис`,
     // Financing / installments
     'قسطی', 'اقساط',
     `${NOT_LETTER_BEFORE}(?:installments?|instalments?|financing|payment plans?)(?![\\p{L}])`,

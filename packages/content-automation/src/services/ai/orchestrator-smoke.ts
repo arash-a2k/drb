@@ -218,7 +218,12 @@ function checkGuards(): void {
   assert(findPricingViolations(['نگران درد نباشید؛ درمان با بی حسی موضعی انجام می شود.']).length === 0, 'words containing pricing words (نگران) are not flagged');
   assert(findPricingViolations(['لمینت گران است']).length === 1, 'گران is flagged as a standalone word');
   assert(findPricingViolations(['Лечение начинается с оценки зубов. Для информации о стоимости позвоните в клинику.']).length === 0, 'Russian call-the-office sentence is allowed');
+  assert(findPricingViolations(['Пациенты из Европы и Ближнего Востока.']).length === 0, 'Европа (Europe) is not the euro');
+  assert(findPricingViolations(['Implant treatment usually takes 2 to 4 months. For information about the cost of treatment, please call the office: +982122728768.']).length === 0, 'English call-the-office sentence with a duration is allowed');
   for (const priced of [
+    'انتخاب نهایی به رنگ مورد نظر و بودجه بیمار بستگی دارد', 'هزینه ایمپلنت دندان به برند ایمپلنت بستگی دارد',
+    'the final choice depends on desired shade and budget', 'Dental implant cost depends on brand',
+    'Цена композитного винира зависит от количества зубов', 'Композитные виниры более доступные', 'лечение по доступным ценам',
     'قیمت لمینت دندان ۱۴۰۵', 'ایمپلنت قسطی', 'an affordable option', 'от 300 евро', '۲ میلیون تومان',
     'کامپوزیت ونیر هزینه کمتری دارد', 'گزینه اقتصادی‌تر است', 'composite veneers cost less', 'a more economical option',
     'стоят дешевле', 'более доступны по цене',

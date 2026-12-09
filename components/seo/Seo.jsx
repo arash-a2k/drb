@@ -1,5 +1,5 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
+import Head from 'expo-router/head';
 
 const siteUrl = 'https://dr-khatayee.com';
 
@@ -44,21 +44,44 @@ const clinicSchema = {
   ],
 };
 
-export default function Seo({ lang = 'fa', title, description, path = '', image = '/assets/images/carousel/office-main.webp' }) {
-  const canonical = `${siteUrl}/${lang}${path}`;
+export const siteLanguages = ['fa', 'en', 'ru'];
+const ogLocales = { fa: 'fa_IR', en: 'en_US', ru: 'ru_RU' };
+
+/**
+ * Page <head> tags. Uses expo-router/head so the tags are written into the
+ * static HTML at export time, which is what search engines read.
+ */
+export default function Seo({
+  lang = 'fa',
+  title,
+  description,
+  path = '',
+  image = '/assets/images/carousel/office-main.webp',
+  // Languages this page has real content in. A language missing here falls back
+  // to English content, so its canonical points at the English page.
+  languages = siteLanguages,
+}) {
+  const contentLang = languages.includes(lang) ? lang : 'en';
+  const canonical = `${siteUrl}/${contentLang}${path}`;
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
   return (
-    <Helmet htmlAttributes={{ lang, dir }}>
+    <Head>
+      <html lang={contentLang} dir={dir} />
       {title && <title>{title}</title>}
       {description && <meta name="description" content={description} />}
       <link rel="canonical" href={canonical} />
+      {languages.map((code) => (
+        <link key={code} rel="alternate" hrefLang={code} href={`${siteUrl}/${code}${path}`} />
+      ))}
+      <link rel="alternate" hrefLang="x-default" href={`${siteUrl}/fa${path}`} />
       <meta property="og:type" content="website" />
+      <meta property="og:locale" content={ogLocales[lang] || ogLocales.fa} />
       {title && <meta property="og:title" content={title} />}
       {description && <meta property="og:description" content={description} />}
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={`${siteUrl}${image}`} />
       <script type="application/ld+json">{JSON.stringify(clinicSchema)}</script>
-    </Helmet>
+    </Head>
   );
 }
