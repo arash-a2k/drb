@@ -1,6 +1,7 @@
 import React from 'react';
-import { Redirect } from 'expo-router';
+import LanguageRedirect from '../../../components/seo/LanguageRedirect';
 
+// Non-language URL: redirect to the default Persian page.
 export default function RedirectPage() {
-  return <Redirect href="/fa/treatments/composite-veneers" />;
+  return <LanguageRedirect href="/fa/treatments/composite-veneer" />;
 }

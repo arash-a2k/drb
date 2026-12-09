@@ -9,7 +9,7 @@ import { loadClinicFacts } from '../shared/clinic.ts';
 import { generatePage, validateDraft } from '../create-page.ts';
 import { AnthropicModelClient } from '../services/ai/anthropic-client.ts';
 import { revisionSchema } from '../services/ai/ai-schemas.ts';
-import { assertNoPricing, collectVisibleText } from '../services/ai/content-guards.ts';
+import { assertPublishable, collectVisibleText } from '../services/ai/content-guards.ts';
 import {
   SEO_DESCRIPTION_MAX,
   SEO_TITLE_MAX,
@@ -82,7 +82,7 @@ export function validateRevision(original: PageDraft, output: RevisionOutput): R
     if (!normalized.title || !normalized.seoTitle || !normalized.seoDescription || !normalized.sections.length) {
       throw new Error(`Revised ${lang} content needs a title, seoTitle, seoDescription and at least one section`);
     }
-    assertNoPricing(collectVisibleText(normalized), `Revised ${lang} content`);
+    assertPublishable(collectVisibleText(normalized), `Revised ${lang} content`);
     content[lang] = normalized;
   }
 
@@ -103,7 +103,7 @@ export function validateRevision(original: PageDraft, output: RevisionOutput): R
   const imageAlt = Array.isArray(output.imageAlt) && output.imageAlt.length === (original.images || []).length
     ? output.imageAlt
     : (original.images || []).map((image) => image.alt);
-  assertNoPricing(imageAlt.flatMap((alt) => Object.values(alt || {})), 'Revised image alt text');
+  assertPublishable(imageAlt.flatMap((alt) => Object.values(alt || {})), 'Revised image alt text');
 
   return { changeSummary: (output.changeSummary || '').trim(), content, imageAlt };
 }

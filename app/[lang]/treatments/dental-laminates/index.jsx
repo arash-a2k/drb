@@ -10,17 +10,18 @@ import * as text from '../dental-implants/dental-laminates.json'
 export default function DentalLaminates() {
     const { lang } = useLanguage() || 'fa'
 
-    const { images, title, sections, heroImage, imageTitle, tables } = text[lang] || text['en'] || { images: [], title: "", sections: "" }
+    const content = text[lang] || text.en
+    const { images, title, sections, heroImage, imageTitle, tables } = content
     const dir = lang === 'fa' ? 'rtl' : 'ltr'
 
     return <div dir={dir}>
         <Seo
             lang={lang}
             path="/treatments/dental-laminates"
-            title={lang === 'fa' ? 'لمینت سرامیکی زعفرانیه و مقدس اردبیلی | دکتر بابک ختایی' : title}
-            description={lang === 'fa'
-                ? 'راهنمای لمینت سرامیکی و ونیر دندان در زعفرانیه تهران، نزدیک مقدس اردبیلی؛ تفاوت لمینت و کامپوزیت، قیمت، مراحل و نمونه درمان ها.'
-                : 'Ceramic dental laminates and veneers at Dr. Babak Khatayee clinic in Zafaraniyeh, Tehran, including laminate cost, treatment steps, and veneer examples.'}
+            title={content.seoTitle}
+            description={content.seoDescription}
+            // Russian has no content of its own yet and falls back to English.
+            languages={['fa', 'en']}
         />
         <SoloImageContentImageLines
             images={images}

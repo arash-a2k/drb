@@ -1,370 +1,329 @@
 {
   "fa": {
-    "title": "ونیر کامپوزیت مقدس اردبیلی و کامپوزیت دندان زعفرانیه",
+    "title": "کامپوزیت دندان در زعفرانیه | لبخندی زیبا، طبیعی و درخشان",
+    "seoTitle": "کامپوزیت دندان و ونیر کامپوزیت زعفرانیه | دکتر ختایی",
+    "seoDescription": "کامپوزیت دندان در زعفرانیه برای اصلاح رنگ، فرم و ظاهر دندان ها، بدون تراش یا با حداقل تراش. برای مشاوره با مطب دکتر بابک ختایی تماس بگیرید.",
+    "intro": "کامپوزیت ونیر دندان یکی از محبوب‌ترین روش‌های زیبایی دندان برای اصلاح فرم، رنگ و ظاهر دندان‌ها و طراحی یک لبخند زیبا و طبیعی است. این درمان معمولاً با حداقل تراش دندان یا در موارد مناسب بدون تراش انجام می‌شود و نتیجه آن می‌تواند لبخندی هماهنگ‌تر و جذاب‌تر باشد.",
+    "heroImage": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
     "sections": [
       {
-        "id": 1,
-        "title": "ونیر کامپوزیت مقدس اردبیلی چیست؟",
-        "content": "ونیر کامپوزیت مقدس اردبیلی یک درمان دندانپزشکی زیبایی برای اصلاح رنگ، فرم، فاصله و شکستگی های کوچک دندان است که در مطب دکتر بابک ختایی در زعفرانیه تهران انجام می شود. این روش معمولا محافظه کارانه تر از لمینت سرامیکی است و در بسیاری از موارد با تراش حداقلی یا بدون تراش انجام می شود.",
+        "id": "definition-composite-veneer",
+        "title": "کامپوزیت ونیر دندان چیست؟",
+        "content": "کامپوزیت ونیر دندان روشی زیبایی‌شناختی است که از مواد کامپوزیتی باکیفیت برای اصلاح فرم، رنگ و ظاهر دندان‌ها استفاده می‌کند. این درمان می‌تواند بدرنگی، فاصله بین دندان‌ها، شکستگی‌های جزئی و نامنظمی‌های ظاهری دندان را اصلاح کند. درمان ونیر کامپوزیت معمولاً با حداقل تراش دندان یا در موارد مناسب بدون تراش انجام می‌شود.",
         "bold": [
-          "ونیر کامپوزیت مقدس اردبیلی",
-          "دندانپزشکی زیبایی",
-          "زعفرانیه تهران",
-          "لمینت سرامیکی",
-          "تراش حداقلی"
+          "کامپوزیت ونیر دندان",
+          "مواد کامپوزیتی باکیفیت",
+          "حداقل تراش دندان"
         ]
       },
       {
-        "id": 2,
-        "title": "کامپوزیت دندان زعفرانیه برای چه کسانی مناسب است؟",
-        "content": "کامپوزیت دندان زعفرانیه برای افرادی مناسب است که به دنبال اصلاح سریع لبخند، بستن فاصله های کوچک، تغییر رنگ دندان یا اصلاح فرم دندان هستند. قبل از درمان، وضعیت پوسیدگی، لثه، اکلوژن و انتظارات زیبایی بررسی می شود تا انتخاب بین کامپوزیت و لمینت سرامیکی دقیق تر باشد.",
-        "bold": [
-          "کامپوزیت دندان زعفرانیه",
-          "اصلاح سریع لبخند",
-          "تغییر رنگ دندان",
-          "کامپوزیت",
-          "لمینت سرامیکی"
-        ]
-      },
-      {
-        "id": 3,
+        "id": "composite-vs-laminate",
         "title": "فرق لمینت و کامپوزیت دندان چیست؟",
-        "content": "فرق لمینت و کامپوزیت دندان در جنس، ماندگاری، هزینه و تعداد جلسات است. کامپوزیت در مطب و معمولا سریع تر انجام می شود، اما لمینت سرامیکی در لابراتوار ساخته می شود و ثبات رنگ و مقاومت بالاتری دارد.",
+        "content": "لمینت سرامیکی و کامپوزیت ونیر دو روش متفاوت برای زیبایی دندان هستند. کامپوزیت ونیر در یک جلسه درمانی انجام می‌شود و معمولاً نیاز به تراش کمتری دارد، در حالی که لمینت سرامیکی نیاز به تراش بیشتر و ساخت در آزمایشگاه دارد. لمینت سرامیکی مقاومت و دوام بیشتری دارد، اما کامپوزیت ونیر گزینه سریع‌تری است.",
         "bold": [
-          "فرق لمینت و کامپوزیت دندان",
-          "کامپوزیت",
           "لمینت سرامیکی",
-          "ثبات رنگ",
-          "مقاومت"
+          "کامپوزیت ونیر",
+          "تراش دندان",
+          "دوام و مقاومت"
         ]
       },
       {
-        "id": 4,
-        "title": "انتخاب رنگ ونیر کامپوزیت",
-        "content": "در انتخاب رنگ ونیر کامپوزیت، رنگ پوست، رنگ چشم، فرم لبخند و طبیعی بودن نتیجه اهمیت دارد. هدف از طراحی لبخند، سفید کردن بیش از حد دندان نیست؛ بلکه ایجاد هماهنگی بین رنگ دندان و چهره بیمار است.",
+        "id": "advantages-composite",
+        "title": "مزایای کامپوزیت ونیر دندان",
+        "content": "کامپوزیت ونیر دندان مزایای متعددی دارد. این روش سریع است و معمولاً در یک یا دو جلسه تکمیل می‌شود. تراش دندان کمتر یا بدون تراش باعث حفاظت بیشتر از بافت طبیعی دندان می‌شود. نتیجه کامپوزیت ونیر می‌تواند بسیار طبیعی و زیبا باشد.",
         "bold": [
-          "رنگ ونیر کامپوزیت",
-          "طراحی لبخند",
-          "رنگ دندان",
-          "طبیعی بودن نتیجه"
+          "سریع و کارآمد",
+          "حفاظت بافت دندان"
         ]
       },
       {
-        "id": 5,
-        "title": "بهترین دندانپزشک زیبایی در تهران برای طراحی لبخند",
-        "content": "برای انتخاب بهترین دندانپزشک زیبایی در تهران، نمونه درمان ها، تجربه در طراحی لبخند، حفظ بافت دندان و توضیح شفاف مراحل درمان اهمیت دارد. در مطب دکتر بابک ختایی، ونیر کامپوزیت و سایر درمان های زیبایی با تمرکز بر نتیجه طبیعی و قابل نگهداری انجام می شوند.",
+        "id": "procedure-composite",
+        "title": "روند درمان کامپوزیت ونیر",
+        "content": "درمان کامپوزیت ونیر با ارزیابی دندان‌ها و فرم لبخند توسط دندانپزشک آغاز می‌شود. سپس سطح دندان آماده می‌شود و مواد کامپوزیتی با رنگ‌های مختلف به‌طور دقیق روی دندان قرار داده می‌شود. در نهایت، کامپوزیت با نور خاص سخت می‌شود و دندان پولیش و شکل‌دهی می‌شود تا نتیجه طبیعی و هماهنگ باشد.",
         "bold": [
-          "بهترین دندانپزشک زیبایی در تهران",
-          "طراحی لبخند",
-          "حفظ بافت دندان",
-          "ونیر کامپوزیت"
+          "ارزیابی دندان",
+          "آماده‌سازی سطح",
+          "مواد کامپوزیتی",
+          "سخت‌شدن با نور"
+        ]
+      },
+      {
+        "id": "longevity-maintenance",
+        "title": "طول عمر و نگهداری کامپوزیت ونیر",
+        "content": "طول عمر کامپوزیت ونیر دندان معمولاً ۵ تا ۱۰ سال است، بسته به کیفیت مواد و نحوه نگهداری. برای افزایش طول عمر، باید از خمیردندان و مسواک نرم استفاده کنید و از فشار زیاد هنگام مسواک‌زنی خودداری کنید. مراجعه منظم به دندانپزشک برای تمیزکاری و بررسی وضعیت کامپوزیت توصیه می‌شود.",
+        "bold": [
+          "طول عمر ۵ تا ۱۰ سال",
+          "نگهداری صحیح",
+          "مراجعه منظم"
+        ]
+      },
+      {
+        "id": "candidates-composite",
+        "title": "چه کسانی برای کامپوزیت ونیر مناسب هستند؟",
+        "content": "کامپوزیت ونیر برای افرادی مناسب است که می‌خواهند دندان‌های خود را زیبا‌تر کنند. این روش برای اصلاح بدرنگی، فاصله بین دندان‌ها، شکستگی‌های جزئی و نامنظمی‌های ظاهری مناسب است. افرادی که دندان‌های سالمی دارند و می‌خواهند تراش کمتری داشته باشند، کاندید خوبی برای این درمان هستند.",
+        "bold": [
+          "اصلاح بدرنگی",
+          "فاصله بین دندان‌ها",
+          "شکستگی‌های جزئی",
+          "تراش کم"
         ]
       }
     ],
+    "imageTitle": "کامپوزیت ونیر دندان | لبخندی زیبا، طبیعی و درخشان",
     "images": [
       {
-        "alt": "نمونه ونیر کامپوزیت مقدس اردبیلی برای اصلاح طرح لبخند",
-        "src": "/assets/images/treatments/composite-veneer/0.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
+        "alt": "نمونه قبل و بعد کامپوزیت ونیر دندان - لبخند زیبا و طبیعی"
       },
       {
-        "alt": "نمونه کامپوزیت دندان زعفرانیه برای اصلاح رنگ و فرم دندان",
-        "src": "/assets/images/treatments/composite-veneer/1.webp"
-      },
-      {
-        "alt": "درمان ونیر کامپوزیت برای بستن فاصله دندان ها",
-        "src": "/assets/images/treatments/composite-veneer/2.webp"
-      },
-      {
-        "alt": "اصلاح لبخند با کامپوزیت زیبایی دندان",
-        "src": "/assets/images/treatments/composite-veneer/3.webp"
-      },
-      {
-        "alt": "نمونه کامپوزیت دندان قبل و بعد درمان",
-        "src": "/assets/images/treatments/composite-veneer/4.webp"
-      },
-      {
-        "alt": "فرم دهی دندان با ونیر کامپوزیت",
-        "src": "/assets/images/treatments/composite-veneer/5.webp"
-      },
-      {
-        "alt": "اصلاح رنگ دندان با کامپوزیت ونیر",
-        "src": "/assets/images/treatments/composite-veneer/6.webp"
-      },
-      {
-        "alt": "طراحی لبخند با کامپوزیت دندان",
-        "src": "/assets/images/treatments/composite-veneer/7.webp"
-      },
-      {
-        "alt": "نمونه درمان دندانپزشکی زیبایی با ونیر کامپوزیت",
-        "src": "/assets/images/treatments/composite-veneer/8.webp"
-      },
-      {
-        "alt": "بازسازی زیبایی دندان با کامپوزیت",
-        "src": "/assets/images/treatments/composite-veneer/9.webp"
-      },
-      {
-        "alt": "ترمیم و زیبایی دندان با کامپوزیت",
-        "src": "/assets/images/treatments/composite-veneer/10.webp"
-      },
-      {
-        "alt": "نمونه نتیجه ونیر کامپوزیت در تهران",
-        "src": "/assets/images/treatments/composite-veneer/11.webp"
-      },
-      {
-        "alt": "نمونه لمینت و کامپوزیت زیبایی دندان",
-        "src": "/assets/images/treatments/composite-veneer/veneer-composite.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-02-photo-02.webp",
+        "alt": "روند درمان کامپوزیت ونیر دندان در مطب دکتر ختایی زعفرانیه"
       }
     ],
-    "tables": [
+    "faq": [
       {
-        "title": "مقایسه ونیر کامپوزیت و لمینت سرامیکی",
-        "description": "این جدول برای انتخاب سریع بین کامپوزیت دندان زعفرانیه و لمینت سرامیکی آماده شده است.",
-        "columns": [
-          {
-            "key": "feature",
-            "label": "معیار"
-          },
-          {
-            "key": "composite",
-            "label": "ونیر کامپوزیت"
-          },
-          {
-            "key": "ceramic",
-            "label": "لمینت سرامیکی"
-          }
-        ],
-        "rows": [
-          {
-            "feature": "زمان انجام",
-            "composite": "معمولا سریع تر و در جلسات کمتر",
-            "ceramic": "نیازمند قالب گیری و ساخت لابراتواری"
-          },
-          {
-            "feature": "هزینه",
-            "composite": "اقتصادی تر",
-            "ceramic": "بالاتر، وابسته به برند و لابراتوار"
-          },
-          {
-            "feature": "ثبات رنگ",
-            "composite": "نیازمند مراقبت و پالیش دوره ای",
-            "ceramic": "ثبات رنگ بیشتر"
-          },
-          {
-            "feature": "نیاز به تراش",
-            "composite": "اغلب حداقلی یا بدون تراش",
-            "ceramic": "کم تا متوسط، وابسته به دندان"
-          },
-          {
-            "feature": "زیبایی",
-            "composite": "قابل قبول و قابل ترمیم در مطب",
-            "ceramic": "شفافیت و ظاهر طبیعی تر در بسیاری موارد"
-          }
-        ]
+        "question": "کامپوزیت ونیر دندان درد دارد؟",
+        "answer": "درمان کامپوزیت ونیر معمولاً درد‌ناک نیست. دندانپزشک از بی‌حسی‌کننده استفاده می‌کند تا هر گونه ناراحتی را کاهش دهد. بیشتر بیماران فقط احساس فشار و لرزش ابزار را دارند و درد واقعی احساس نمی‌کنند."
+      },
+      {
+        "question": "کامپوزیت ونیر چند جلسه طول می‌کشد؟",
+        "answer": "درمان کامپوزیت ونیر معمولاً در یک یا دو جلسه تکمیل می‌شود. هر جلسه بین ۳۰ دقیقه تا یک ساعت طول می‌کشد، بسته به تعداد دندان‌هایی که نیاز به درمان دارند."
+      },
+      {
+        "question": "فرق لمینت و کامپوزیت دندان چیست؟",
+        "answer": "کامپوزیت ونیر در یک جلسه انجام می‌شود، اما لمینت سرامیکی مقاومت و دوام بیشتری دارد. لمینت نیاز به تراش بیشتر و ساخت در آزمایشگاه دارد، در حالی که کامپوزیت ونیر معمولاً با تراش کمتر انجام می‌شود."
+      },
+      {
+        "question": "آیا کامپوزیت ونیر بدون تراش دندان انجام می‌شود؟",
+        "answer": "در موارد مناسب، کامپوزیت ونیر می‌تواند بدون تراش یا با حداقل تراش انجام شود. دندانپزشک بر اساس وضعیت دندان‌های شما تصمیم می‌گیرد که آیا تراش لازم است یا خیر."
+      },
+      {
+        "question": "طول عمر کامپوزیت ونیر چقدر است؟",
+        "answer": "طول عمر کامپوزیت ونیر دندان معمولاً ۵ تا ۱۰ سال است. این مدت بسته به کیفیت مواد، نحوه نگهداری و عادات دهان‌شویی متفاوت است."
+      },
+      {
+        "question": "هزینه کامپوزیت ونیر دندان چقدر است؟",
+        "answer": "برای اطلاع از هزینه کامپوزیت ونیر و دریافت وقت مشاوره، لطفاً با مطب تماس بگیرید: ۲۲۷۲۸۷۶۸، ۲۶۸۵۱۲۷۷ یا ۰۹۰۳۹۴۰۹۰۴۵."
       }
-    ]
+    ],
+    "tables": []
   },
   "en": {
-    "title": "Composite Veneer Treatment",
+    "title": "Composite Veneers | Beautiful, Natural, and Radiant Smile",
+    "seoTitle": "Composite Veneers in Zafaraniyeh, Tehran | Dr. Khatayee",
+    "seoDescription": "Composite veneers in Zafaraniyeh, Tehran to improve tooth color, shape and appearance with minimal or no preparation. Call the clinic to book.",
+    "intro": "Composite veneers are one of the most popular cosmetic dentistry methods for reshaping, changing tooth color, and improving tooth appearance to create a beautiful and natural smile. This treatment is typically performed with minimal tooth preparation or, in suitable cases, with no preparation at all, resulting in a more harmonious and attractive smile.",
+    "heroImage": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
     "sections": [
       {
-        "id": 1,
-        "title": "Top-Rated Cosmetic Dentistry in Tehran for International Patients",
-        "content": "Experience world-class cosmetic dentistry at affordable prices in Tehran, a leading destination for dental tourism from Europe and the Middle East. Our state-of-the-art treatments ensure a beautiful smile transformation.",
+        "id": "definition-composite-veneer",
+        "title": "What Are Composite Veneers?",
+        "content": "Composite veneers are a cosmetic dental procedure that uses high-quality composite materials to improve tooth shape, color, and appearance. This treatment can correct tooth discoloration, gaps between teeth, minor chips, and cosmetic irregularities. Composite veneer treatment is typically performed with minimal tooth preparation or, in suitable cases, with no preparation.",
         "bold": [
-          "cosmetic dentistry",
-          "dental tourism"
+          "Composite veneers",
+          "high-quality composite materials",
+          "minimal tooth preparation"
         ]
       },
       {
-        "id": 2,
-        "title": "Personalized Smile Design and Full Mouth Reconstruction in Tehran",
-        "content": "Tailored smile designs and comprehensive full mouth reconstructions in Tehran are crafted to meet the highest standards, catering to our international clientele seeking premium dental care with significant cost savings.",
+        "id": "composite-vs-laminate",
+        "title": "What Is the Difference Between Laminate and Composite Veneers?",
+        "content": "Ceramic laminate and composite veneers are two different methods for cosmetic dentistry. Composite veneers are completed in one appointment and typically require less tooth preparation, whereas ceramic laminate veneers require more preparation and laboratory fabrication. Ceramic laminates offer greater durability and longevity, but composite veneers are a faster option.",
         "bold": [
-          "smile designs",
-          "full mouth reconstructions"
+          "Ceramic laminate",
+          "Composite veneers",
+          "tooth preparation",
+          "durability and strength"
         ]
       },
       {
-        "id": 3,
-        "title": "Affordable Dental Solutions with Support for Accommodations",
-        "content": "Combine your dental treatments with a pleasant stay in Tehran. We provide complete dental tourist packages that include high-quality, affordable dental care, comfortable accommodation, and personalized services for a stress-free experience.",
+        "id": "advantages-composite",
+        "title": "Advantages of Composite Veneers",
+        "content": "Composite veneers offer numerous advantages. This method is quick and typically completed in one or two appointments. Minimal or no tooth preparation helps preserve more of the natural tooth structure. Composite veneers can produce very natural and beautiful results.",
         "bold": [
-          "dental tourist packages",
-          "affordable dental care"
+          "Quick and efficient",
+          "Preservation of tooth structure"
         ]
       },
       {
-        "id": 4,
-        "title": "High-Quality Dental Treatments for Lasting Impressions in Iran",
-        "content": "Benefit from our expertly executed cosmetic dental procedures such as porcelain veneers, dental implants, and advanced teeth whitening, all provided by experienced dentists renowned across Europe and the Middle East.",
+        "id": "procedure-composite",
+        "title": "Composite Veneer Treatment Process",
+        "content": "Composite veneer treatment begins with the dentist evaluating your teeth and smile design. The tooth surface is then prepared, and composite materials in various shades are carefully applied to the tooth. Finally, the composite is hardened with a special light, and the tooth is polished and shaped to achieve a natural and harmonious result.",
         "bold": [
-          "cosmetic dental procedures"
+          "Tooth evaluation",
+          "Surface preparation",
+          "Composite materials",
+          "Light hardening"
         ]
       },
       {
-        "id": 5,
-        "title": "Expert Dental Care Catering to European and Middle Eastern Patients",
-        "content": "Our clinic specializes in catering to patients from Europe and the Middle East, ensuring comfort, communication, and results that exceed expectations. Our Iran dental tourism services make world-class dental health accessible to all.",
+        "id": "longevity-maintenance",
+        "title": "Longevity and Maintenance of Composite Veneers",
+        "content": "Composite veneers typically last 5 to 10 years, depending on the quality of materials and maintenance. To extend their lifespan, use soft toothpaste and a soft toothbrush, and avoid applying excessive pressure while brushing. Regular dental visits for cleaning and composite assessment are recommended.",
         "bold": [
-          "Iran dental tourism"
+          "Lifespan of 5 to 10 years",
+          "Proper maintenance",
+          "Regular visits"
+        ]
+      },
+      {
+        "id": "candidates-composite",
+        "title": "Who Is a Good Candidate for Composite Veneers?",
+        "content": "Composite veneers are suitable for people who want to improve their smile. This method is ideal for correcting tooth discoloration, gaps between teeth, minor chips, and cosmetic irregularities. People with healthy teeth who prefer minimal tooth preparation are excellent candidates for this treatment.",
+        "bold": [
+          "Correct tooth discoloration",
+          "Close gaps between teeth",
+          "Repair minor chips",
+          "Minimal preparation"
         ]
       }
     ],
+    "imageTitle": "Composite Veneers | Beautiful, Natural, and Radiant Smile",
     "images": [
       {
-        "alt": "Orthodontics",
-        "src": "/assets/images/treatments/composite-veneer/0.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
+        "alt": "Before and after example of composite veneers - beautiful and natural smile"
       },
       {
-        "alt": "Dental Veneers",
-        "src": "/assets/images/treatments/composite-veneer/1.webp"
-      },
-      {
-        "alt": "Cosmetic Dentistry",
-        "src": "/assets/images/treatments/composite-veneer/2.webp"
-      },
-      {
-        "alt": "Dental Implants",
-        "src": "/assets/images/treatments/composite-veneer/3.webp"
-      },
-      {
-        "alt": "Dental Implants",
-        "src": "/assets/images/treatments/composite-veneer/4.webp"
-      },
-      {
-        "alt": "Dental Crowns",
-        "src": "/assets/images/treatments/composite-veneer/5.webp"
-      },
-      {
-        "alt": "Teeth Whitening",
-        "src": "/assets/images/treatments/composite-veneer/6.webp"
-      },
-      {
-        "alt": "Gum Contouring",
-        "src": "/assets/images/treatments/composite-veneer/7.webp"
-      },
-      {
-        "alt": "Smile Makeover",
-        "src": "/assets/images/treatments/composite-veneer/8.webp"
-      },
-      {
-        "alt": "Dental Bridges",
-        "src": "/assets/images/treatments/composite-veneer/9.webp"
-      },
-      {
-        "alt": "Periodontal Treatment",
-        "src": "/assets/images/treatments/composite-veneer/10.webp"
-      },
-      {
-        "alt": "Root Canal Treatment",
-        "src": "/assets/images/treatments/composite-veneer/11.webp"
-      },
-      {
-        "alt": "Laminates Treatment",
-        "src": "/assets/images/treatments/composite-veneer/veneer-composite.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-02-photo-02.webp",
+        "alt": "Composite veneer treatment process at Dr. Khatayee's office in Zafaraniyeh"
       }
-    ]
+    ],
+    "faq": [
+      {
+        "question": "Are composite veneers painful?",
+        "answer": "Composite veneer treatment is typically painless. The dentist uses anesthetic to minimize any discomfort. Most patients only feel pressure and vibration from the instruments and experience no actual pain."
+      },
+      {
+        "question": "How long does composite veneer treatment take?",
+        "answer": "Composite veneer treatment is typically completed in one or two appointments. Each appointment takes between 30 minutes to one hour, depending on the number of teeth requiring treatment."
+      },
+      {
+        "question": "What is the difference between laminate and composite veneers?",
+        "answer": "Composite veneers are completed in one appointment, but ceramic laminates offer greater durability. Laminates require more tooth preparation and laboratory fabrication, while composite veneers typically involve minimal preparation."
+      },
+      {
+        "question": "Can composite veneers be done without tooth preparation?",
+        "answer": "In suitable cases, composite veneers can be placed with minimal or no tooth preparation. Your dentist will determine whether preparation is necessary based on your tooth condition."
+      },
+      {
+        "question": "How long do composite veneers last?",
+        "answer": "Composite veneers typically last 5 to 10 years. This duration varies depending on material quality, maintenance, and oral hygiene habits."
+      },
+      {
+        "question": "How much do composite veneers cost?",
+        "answer": "For information about the cost of composite veneers and to book a consultation, please call our office: +982122728768, +982126851277 or +989039409045."
+      }
+    ],
+    "tables": []
   },
   "ru": {
-    "title": "Лечение Композитными Винирами",
+    "title": "Композитные виниры | Красивая, естественная и сияющая улыбка",
+    "seoTitle": "Композитные виниры в Заферание, Тегеран | Др. Хатаи",
+    "seoDescription": "Композитные виниры в Заферание, Тегеран: улучшение цвета, формы и внешнего вида зубов с минимальным препарированием. Запись по телефону.",
+    "intro": "Композитные виниры — один из самых популярных методов косметической стоматологии для изменения формы, цвета и внешнего вида зубов, создания красивой и естественной улыбки. Это лечение обычно проводится с минимальным препарированием зубов или, в подходящих случаях, без препарирования, что дает более гармоничную и привлекательную улыбку.",
+    "heroImage": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
     "sections": [
       {
-        "id": 1,
-        "title": "Лучшее Косметическое Стоматологическое Лечение в Тегеране для Международных Пациентов",
-        "content": "Испытайте косметическое стоматологическое лечение мирового уровня по доступным ценам в Тегеране, ведущем направлении стоматологического туризма из Европы и Ближнего Востока. Наши современные методы лечения обеспечивают красивое преобразование улыбки.",
+        "id": "definition-composite-veneer",
+        "title": "Что такое композитные виниры?",
+        "content": "Композитные виниры — это косметическая стоматологическая процедура, которая использует высококачественные композитные материалы для улучшения формы, цвета и внешнего вида зубов. Это лечение может исправить обесцвечивание зубов, промежутки между зубами, небольшие сколы и косметические дефекты. Лечение композитными винирами обычно проводится с минимальным препарированием зубов или, в подходящих случаях, без препарирования.",
         "bold": [
-          "косметическое стоматологическое лечение",
-          "стоматологический туризм"
+          "Композитные виниры",
+          "высококачественные композитные материалы",
+          "минимальное препарирование зубов"
         ]
       },
       {
-        "id": 2,
-        "title": "Индивидуальный Дизайн Улыбки и Полная Реконструкция Рта в Тегеране",
-        "content": "Индивидуальные дизайны улыбки и комплексные полные реконструкции рта в Тегеране создаются в соответствии с высочайшими стандартами, удовлетворяя потребности наших международных клиентов, стремящихся к первоклассному стоматологическому уходу с значительной экономией средств.",
+        "id": "composite-vs-laminate",
+        "title": "В чем разница между ламинатом и композитными винирами?",
+        "content": "Керамические ламинаты и композитные виниры — два разных метода косметической стоматологии. Композитные виниры выполняются за один прием и обычно требуют меньшего препарирования зубов, тогда как керамические ламинаты требуют большего препарирования и изготовления в лаборатории. Керамические ламинаты обладают большей прочностью и долговечностью, но композитные виниры — более быстрый вариант.",
         "bold": [
-          "дизайны улыбки",
-          "полные реконструкции рта"
+          "Керамические ламинаты",
+          "Композитные виниры",
+          "препарирование зубов",
+          "прочность и долговечность"
         ]
       },
       {
-        "id": 3,
-        "title": "Доступные Стоматологические Решения с Поддержкой Размещения",
-        "content": "Совместите свои стоматологические процедуры с приятным пребыванием в Тегеране. Мы предлагаем комплексные пакеты стоматологического туризма, включающие высококачественную доступную стоматологическую помощь, комфортное размещение и персонализированные услуги для бесстрессового опыта.",
+        "id": "advantages-composite",
+        "title": "Преимущества композитных виниров",
+        "content": "Композитные виниры имеют множество преимуществ. Этот метод быстрый и обычно завершается за один или два приема. Минимальное или отсутствующее препарирование зубов помогает сохранить больше естественной структуры зуба. Композитные виниры могут дать очень естественный и красивый результат.",
         "bold": [
-          "пакеты стоматологического туризма",
-          "доступная стоматологическая помощь"
+          "Быстро и эффективно",
+          "Сохранение структуры зуба"
         ]
       },
       {
-        "id": 4,
-        "title": "Высококачественные Стоматологические Лечения для Долговременных Впечатлений в Иране",
-        "content": "Воспользуйтесь нашими профессионально выполненными косметическими стоматологическими процедурами, такими как фарфоровые виниры, зубные имплантаты и передовое отбеливание зубов, все это выполняется опытными стоматологами, известными по всей Европе и Ближнему Востоку.",
+        "id": "procedure-composite",
+        "title": "Процесс лечения композитными винирами",
+        "content": "Лечение композитными винирами начинается с оценки зубов и дизайна улыбки стоматологом. Затем поверхность зуба подготавливается, и композитные материалы различных оттенков тщательно наносятся на зуб. Наконец, композит затвердевает под специальным светом, и зуб полируется и формируется для достижения естественного и гармоничного результата.",
         "bold": [
-          "косметические стоматологические процедуры"
+          "Оценка зубов",
+          "Подготовка поверхности",
+          "Композитные материалы",
+          "Затвердевание под светом"
         ]
       },
       {
-        "id": 5,
-        "title": "Экспертный Стоматологический Уход для Пациентов из Европы и Ближнего Востока",
-        "content": "Наша клиника специализируется на уходе за пациентами из Европы и Ближнего Востока, обеспечивая комфорт, общение и результаты, превосходящие ожидания. Наши услуги стоматологического туризма в Иране делают стоматологическое здоровье мирового класса доступным для всех.",
+        "id": "longevity-maintenance",
+        "title": "Долговечность и уход за композитными винирами",
+        "content": "Композитные виниры обычно служат 5-10 лет в зависимости от качества материалов и ухода. Чтобы продлить их срок службы, используйте мягкую зубную пасту и мягкую зубную щетку, избегайте чрезмерного давления при чистке зубов. Рекомендуются регулярные визиты к стоматологу для чистки и проверки состояния композита.",
         "bold": [
-          "стоматологический туризм в Иране"
+          "Срок службы 5-10 лет",
+          "Правильный уход",
+          "Регулярные визиты"
+        ]
+      },
+      {
+        "id": "candidates-composite",
+        "title": "Кто является хорошим кандидатом для композитных виниров?",
+        "content": "Композитные виниры подходят для людей, которые хотят улучшить свою улыбку. Этот метод идеален для исправления обесцвечивания зубов, промежутков между зубами, небольших сколов и косметических дефектов. Люди со здоровыми зубами, которые предпочитают минимальное препарирование, являются отличными кандидатами для этого лечения.",
+        "bold": [
+          "Исправление обесцвечивания зубов",
+          "Закрытие промежутков между зубами",
+          "Восстановление небольших сколов",
+          "Минимальное препарирование"
         ]
       }
     ],
+    "imageTitle": "Композитные виниры | Красивая, естественная и сияющая улыбка",
     "images": [
       {
-        "alt": "Ортодонтия",
-        "src": "/assets/images/treatments/composite-veneer/0.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-01-photo-01.webp",
+        "alt": "Пример до и после композитных виниров - красивая и естественная улыбка"
       },
       {
-        "alt": "Зубные Виниры",
-        "src": "/assets/images/treatments/composite-veneer/1.webp"
-      },
-      {
-        "alt": "Косметическая Стоматология",
-        "src": "/assets/images/treatments/composite-veneer/2.webp"
-      },
-      {
-        "alt": "Зубные Имплантаты",
-        "src": "/assets/images/treatments/composite-veneer/3.webp"
-      },
-      {
-        "alt": "Зубные Имплантаты",
-        "src": "/assets/images/treatments/composite-veneer/4.webp"
-      },
-      {
-        "alt": "Зубные Коронки",
-        "src": "/assets/images/treatments/composite-veneer/5.webp"
-      },
-      {
-        "alt": "Отбеливание Зубов",
-        "src": "/assets/images/treatments/composite-veneer/6.webp"
-      },
-      {
-        "alt": "Контурирование Десен",
-        "src": "/assets/images/treatments/composite-veneer/7.webp"
-      },
-      {
-        "alt": "Преображение Улыбки",
-        "src": "/assets/images/treatments/composite-veneer/8.webp"
-      },
-      {
-        "alt": "Зубные Мосты",
-        "src": "/assets/images/treatments/composite-veneer/9.webp"
-      },
-      {
-        "alt": "Лечение Пародонта",
-        "src": "/assets/images/treatments/composite-veneer/10.webp"
-      },
-      {
-        "alt": "Лечение Корневых Каналов",
-        "src": "/assets/images/treatments/composite-veneer/11.webp"
-      },
-      {
-        "alt": "Лечение Ламинатами",
-        "src": "/assets/images/treatments/composite-veneer/veneer-composite.webp"
+        "src": "/assets/images/generated/composite-veneers/composite-veneers-02-photo-02.webp",
+        "alt": "Процесс лечения композитными винирами в кабинете доктора Хатаи в Зафараниехе"
       }
-    ]
+    ],
+    "faq": [
+      {
+        "question": "Болезненны ли композитные виниры?",
+        "answer": "Лечение композитными винирами обычно безболезненно. Стоматолог использует анестетик, чтобы минимизировать дискомфорт. Большинство пациентов ощущают только давление и вибрацию инструментов и не испытывают боли."
+      },
+      {
+        "question": "Сколько времени занимает лечение композитными винирами?",
+        "answer": "Лечение композитными винирами обычно завершается за один или два приема. Каждый прием занимает от 30 минут до одного часа в зависимости от количества зубов, требующих лечения."
+      },
+      {
+        "question": "В чем разница между ламинатом и композитными винирами?",
+        "answer": "Композитные виниры выполняются за один прием, но керамические ламинаты обладают большей долговечностью. Ламинаты требуют большего препарирования и изготовления в лаборатории, тогда как композитные виниры обычно требуют минимального препарирования."
+      },
+      {
+        "question": "Можно ли устанавливать композитные виниры без препарирования зубов?",
+        "answer": "В подходящих случаях композитные виниры можно устанавливать с минимальным или без препарирования. Ваш стоматолог определит необходимость препарирования на основе состояния ваших зубов."
+      },
+      {
+        "question": "Как долго служат композитные виниры?",
+        "answer": "Композитные виниры обычно служат 5-10 лет. Этот срок варьируется в зависимости от качества материалов, ухода и привычек гигиены полости рта."
+      },
+      {
+        "question": "Сколько стоят композитные виниры?",
+        "answer": "Чтобы узнать стоимость композитных виниров и записаться на консультацию, позвоните в клинику: +982122728768, +982126851277 или +989039409045."
+      }
+    ],
+    "tables": []
   }
 }

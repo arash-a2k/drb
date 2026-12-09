@@ -7,7 +7,7 @@
         "title": "درمان ها",
         "items": [
           {
-            "text": "ترمیم و زیبایی",
+            "text": "کامپوزیت ونیر دندان",
             "link": "treatments/composite-veneer"
           },
           {
@@ -19,8 +19,16 @@
             "link": "treatments/dental-laminates"
           },
           {
-            "text": "کامپوزیت ونیر دندان | لبخندی زیبا، طبیعی و درخشان",
-            "link": "treatments/composite-veneers"
+            "text": "بلیچینگ دندان",
+            "link": "treatments/teeth-whitening"
+          },
+          {
+            "text": "درمان لثه",
+            "link": "treatments/gum-treatment"
+          },
+          {
+            "text": "طراحی لبخند",
+            "link": "treatments/smile-makeover"
           }
         ]
       },
@@ -37,7 +45,7 @@
         "title": "Treatments",
         "items": [
           {
-            "text": "Composite Veneer",
+            "text": "Composite Veneers",
             "link": "treatments/composite-veneer"
           },
           {
@@ -45,12 +53,8 @@
             "link": "treatments/dental-implants"
           },
           {
-            "text": "Dental Lamionates",
+            "text": "Dental Laminates",
             "link": "treatments/dental-laminates"
-          },
-          {
-            "text": "Composite Veneers | Beautiful, Natural, and Radiant Smile",
-            "link": "treatments/composite-veneers"
           }
         ]
       },
@@ -77,10 +81,6 @@
           {
             "text": "Керамические виниры",
             "link": "treatments/dental-laminates"
-          },
-          {
-            "text": "Композитные виниры | Красивая, естественная и сияющая улыбка",
-            "link": "treatments/composite-veneers"
           }
         ]
       },

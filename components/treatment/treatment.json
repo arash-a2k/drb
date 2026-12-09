@@ -1,0 +1,44 @@
+{
+  "fa": {
+    "badge": "✨ خدمات تخصصی دندانپزشکی دکتر بابک ختایی",
+    "consult": "درخواست مشاوره و رزرو وقت",
+    "gallery": "گالری تصاویر و نمونه درمان‌ها",
+    "home": "صفحه اصلی",
+    "treatments": "درمان‌ها",
+    "toc": "در این صفحه",
+    "faq": "سوالات متداول",
+    "related": "درمان‌های دیگر مطب",
+    "ctaTitle": "برای مشاوره با مطب تماس بگیرید",
+    "ctaText": "برای بررسی شرایط دندان‌ها، اطلاع از هزینه درمان و گرفتن وقت معاینه با مطب دکتر بابک ختایی در زعفرانیه تماس بگیرید.",
+    "ctaContact": "آدرس و راه‌های ارتباطی",
+    "call": "تماس با مطب"
+  },
+  "en": {
+    "badge": "✨ Specialized Dental Care by Dr. Babak Khatayee",
+    "consult": "Book Consultation",
+    "gallery": "Clinical Case Gallery",
+    "home": "Home",
+    "treatments": "Treatments",
+    "toc": "On this page",
+    "faq": "Frequently asked questions",
+    "related": "Other treatments at the clinic",
+    "ctaTitle": "Call the clinic for a consultation",
+    "ctaText": "To have your teeth examined, ask about the cost of treatment or book an appointment, call Dr. Babak Khatayee's clinic in Zafaraniyeh, Tehran.",
+    "ctaContact": "Address and contact details",
+    "call": "Call the clinic"
+  },
+  "ru": {
+    "badge": "✨ Стоматология доктора Бабака Хатаи",
+    "consult": "Записаться на прием",
+    "gallery": "Галерея результатов лечения",
+    "home": "Главная",
+    "treatments": "Лечение",
+    "toc": "На этой странице",
+    "faq": "Частые вопросы",
+    "related": "Другие виды лечения в клинике",
+    "ctaTitle": "Позвоните в клинику для консультации",
+    "ctaText": "Чтобы пройти осмотр, узнать стоимость лечения или записаться на прием, позвоните в клинику доктора Бабака Хатаи в Заферание, Тегеран.",
+    "ctaContact": "Адрес и контакты",
+    "call": "Позвонить в клинику"
+  }
+}

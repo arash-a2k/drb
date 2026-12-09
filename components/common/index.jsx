@@ -127,8 +127,8 @@ export const FaqAccordion = ({ faq = [], lang = 'fa', title, subtitle }) => {
         <section className="py-8 sm:py-12 md:py-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-start mb-6 sm:mb-8">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 text-xs sm:text-sm font-medium mb-2.5 shadow-2xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-600 inline-block" aria-hidden="true" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-50 border border-yellow-200/80 text-yellow-900 text-xs sm:text-sm font-medium mb-2.5 shadow-2xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-600 inline-block" aria-hidden="true" />
                         <span>FAQ</span>
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-snug">
@@ -149,12 +149,12 @@ export const FaqAccordion = ({ faq = [], lang = 'fa', title, subtitle }) => {
                         >
                             <summary className="cursor-pointer list-none flex items-center justify-between gap-4 p-5 sm:p-6 select-none font-bold text-slate-900 text-base sm:text-lg text-start group-open:bg-slate-50/50 transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <span className="w-7 h-7 rounded-lg bg-amber-100/70 text-amber-900 text-xs font-black flex items-center justify-center shrink-0">
+                                    <span className="w-7 h-7 rounded-lg bg-yellow-100/70 text-yellow-900 text-xs font-black flex items-center justify-center shrink-0">
                                         {index + 1}
                                     </span>
                                     <span className="leading-snug">{item.question}</span>
                                 </div>
-                                <span className="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-amber-100 flex items-center justify-center shrink-0 text-slate-500 group-hover:text-amber-800 transition-all">
+                                <span className="w-8 h-8 rounded-full bg-slate-100 group-hover:bg-yellow-100 flex items-center justify-center shrink-0 text-slate-500 group-hover:text-yellow-800 transition-all">
                                     <svg
                                         className="w-4 h-4 transition-transform duration-200 group-open:rotate-180"
                                         fill="none"
@@ -307,7 +307,7 @@ export const TrustStrip = ({ lang = 'fa' }) => {
                             key={`trust-${idx}`}
                             className="flex items-center gap-3 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50/70 border border-slate-200/60 text-start transition-all hover:bg-slate-50 hover:shadow-2xs"
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center shrink-0 text-amber-800">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-yellow-50 border border-yellow-200/70 flex items-center justify-center shrink-0 text-yellow-800">
                                 {item.icon}
                             </div>
                             <div className="flex flex-col min-w-0">

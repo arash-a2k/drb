@@ -1,34 +1,10 @@
 import React from 'react';
 import { useLanguage } from '../../../../hooks';
-import Seo from '../../../../components/seo/Seo';
-import ContentWithImageGridTemplate from '../../../../components/pageTemplates/ContentWithImageGrid';
-import * as text from './composite-veneers.json';
+import LanguageRedirect from '../../../../components/seo/LanguageRedirect';
 
-export default function ContentWithImageGridPage() {
+// Merged into /treatments/composite-veneer (one page per topic avoids the two
+// pages competing for the same searches).
+export default function CompositeVeneersRedirect() {
   const { lang = 'fa' } = useLanguage() || {};
-  const content = text[lang] || text.en;
-  const dir = lang === 'fa' ? 'rtl' : 'ltr';
-
-  return (
-    <div dir={dir}>
-      <Seo
-        lang={lang}
-        path="/treatments/composite-veneers"
-        title={content.seoTitle}
-        description={content.seoDescription}
-        image={content.heroImage}
-        faq={content.faq}
-      />
-      <ContentWithImageGridTemplate
-        images={content.images}
-        title={content.title}
-        sections={content.sections}
-        imageTitle={content.imageTitle}
-        heroImage={content.heroImage}
-        intro={content.intro}
-        tables={content.tables}
-        faq={content.faq}
-      />
-    </div>
-  );
+  return <LanguageRedirect href={`/${lang}/treatments/composite-veneer`} />;
 }

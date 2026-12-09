@@ -1,26 +1,34 @@
 import React from 'react';
-import { useLanguage } from '../../../../hooks'
-import * as text from './composite-veneer.json'
-import ContentWithImageGrid from '../../../../components/pageTemplates/ContentWithImageGrid'
-import Seo from '../../../../components/seo/Seo'
+import { useLanguage } from '../../../../hooks';
+import Seo from '../../../../components/seo/Seo';
+import ContentWithImageGridTemplate from '../../../../components/pageTemplates/ContentWithImageGrid';
+import * as text from './composite-veneer.json';
 
-export default function CompositVeneer() {
-    const { lang } = useLanguage() || 'fa'
-    const dir = lang === 'fa' ? 'rtl' : 'ltr'
+export default function ContentWithImageGridPage() {
+  const { lang = 'fa' } = useLanguage() || {};
+  const content = text[lang] || text.en;
+  const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
-    const { images, title, sections, tables } = text[lang] || text['en'] || { images: [], title: "", sections: "" }
-
-    return <div dir={dir}>
-        <Seo
-            lang={lang}
-            path="/treatments/composite-veneer"
-            title={lang === 'fa' ? 'ونیر کامپوزیت مقدس اردبیلی و زعفرانیه | دکتر بابک ختایی' : title}
-            description={lang === 'fa'
-                ? 'اطلاعات ونیر کامپوزیت در مطب دکتر بابک ختایی نزدیک مقدس اردبیلی و زعفرانیه تهران؛ مراحل درمان، نمونه کارها و خدمات دندانپزشکی زیبایی.'
-                : 'Composite veneer treatment at Dr. Babak Khatayee clinic in Zafaraniyeh, Tehran near Moghadas Ardebili, including treatment steps and smile makeover examples.'}
-        />
-        <ContentWithImageGrid images={images} title={title} sections={sections} tables={tables} />
-
+  return (
+    <div dir={dir}>
+      <Seo
+        lang={lang}
+        path="/treatments/composite-veneer"
+        title={content.seoTitle}
+        description={content.seoDescription}
+        image={content.heroImage}
+        faq={content.faq}
+      />
+      <ContentWithImageGridTemplate
+        images={content.images}
+        title={content.title}
+        sections={content.sections}
+        imageTitle={content.imageTitle}
+        heroImage={content.heroImage}
+        intro={content.intro}
+        tables={content.tables}
+        faq={content.faq}
+      />
     </div>
-
+  );
 }

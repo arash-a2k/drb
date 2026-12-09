@@ -7,8 +7,8 @@
   "__COMMENT_main": "node_modules/expo/AppEntry.js",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
-    "web": "expo start --web",
+    "start": "EXPO_NO_TYPESCRIPT_SETUP=1 expo start",
+    "web": "EXPO_NO_TYPESCRIPT_SETUP=1 expo start --web",
     "validate:content": "npm --workspace @drb/content-automation run validate:content --",
     "create:page": "npm --workspace @drb/content-automation run create:page --",
     "optimize:images": "npm --workspace @drb/content-automation run optimize:images --",
@@ -19,7 +19,7 @@
     "bot:dev": "npm --workspace @drb/telegram-bot run dev",
     "bot:smoke": "npm --workspace @drb/telegram-bot run smoke",
     "pre-export": "rm -rf public/assets/* && touch public/.nojekyll && cp -r assets/* public/assets/",
-    "pre-deploy": "expo export -p web",
+    "pre-deploy": "expo export -p web && node scripts/generate-seo-files.mjs dist",
     "deploy": "gh-pages -t -d dist --cname dr-khatayee.com"
   },
   "dependencies": {

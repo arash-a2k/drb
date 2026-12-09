@@ -31,7 +31,8 @@ export default function Header() {
   const telText = contact?.telephone?.join('  |  ');
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
-  const localizedHref = (path = '') => `/${lang}${path}`;
+  // Language home pages are folders on GitHub Pages: /fa/ (without the slash it 301-redirects).
+  const localizedHref = (path = '') => `/${lang}${path || '/'}`;
 
   const handleLangChange = (code) => {
     changeLang(code);
@@ -45,7 +46,8 @@ export default function Header() {
       } else {
         parts.unshift(code);
       }
-      window.location.href = `/${parts.join('/')}${window.location.search}`;
+      const target = parts.length === 1 ? `/${parts[0]}/` : `/${parts.join('/')}`;
+      window.location.href = `${target}${window.location.search}`;
     }
   };
 
@@ -163,7 +165,7 @@ export default function Header() {
       </div>
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <a href={`/${lang}`} className="flex min-w-0 items-center gap-3">
+        <a href={localizedHref()} className="flex min-w-0 items-center gap-3">
           <img src="/assets/images/logo.png" alt={navbar.title} className="h-12 w-12 shrink-0 rounded-md object-contain" />
           <div className="min-w-0">
             <p className="truncate text-base font-black text-slate-950 sm:text-lg">{navbar.title}</p>

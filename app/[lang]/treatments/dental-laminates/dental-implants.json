@@ -1,5 +1,8 @@
 {
   "fa": {
+    "title": "ایمپلنت دندان در زعفرانیه",
+    "seoTitle": "ایمپلنت دندان زعفرانیه و تهران | دکتر بابک ختایی",
+    "seoDescription": "ایمپلنت دندان در مطب دکتر بابک ختایی در زعفرانیه تهران: مراحل درمان، انتخاب برند ایمپلنت و نمونه درمان ها. برای مشاوره با مطب تماس بگیرید.",
     "heroImage": "/assets/images/home/drb.webp",
     "sections": [
       {
@@ -18,15 +21,9 @@
       },
       {
         "id": 2,
-        "title": "هزینه و شرایط پرداخت ایمپلنت دندان",
-        "content": "هزینه ایمپلنت دندان به برند ایمپلنت، شرایط استخوان، نیاز به پیوند استخوان، تعداد واحدها و نوع روکش بستگی دارد. به طور کلی ایمپلنت های سوئیسی و آلمانی از بسیاری از ایمپلنت های کره ای گران تر هستند و درمان هایی که نیاز به جراحی تکمیلی یا روکش پیچیده تر دارند هزینه بیشتری خواهند داشت. برای اطلاع از آخرین شرایط پرداخت و قیمت روز ایمپلنت دندان، لطفا با مطب تماس بگیرید: ۰۲۱۲۲۷۲۸۷۶۸، ۰۲۱۲۶۸۵۱۲۷۷، ۰۹۰۳۹۴۰۹۰۴۵.",
+        "title": "مشاوره ایمپلنت دندان و نوبت دهی",
+        "content": "برای اطلاع از هزینه درمان و دریافت وقت مشاوره ایمپلنت دندان، لطفا با مطب تماس بگیرید: ۰۲۱۲۲۷۲۸۷۶۸، ۰۲۱۲۶۸۵۱۲۷۷، ۰۹۰۳۹۴۰۹۰۴۵.",
         "bold": [
-          "هزینه ایمپلنت دندان",
-          "ایمپلنت های سوئیسی",
-          "ایمپلنت های آلمانی",
-          "ایمپلنت های کره ای",
-          "آخرین شرایط پرداخت",
-          "قیمت روز ایمپلنت دندان",
           "۰۲۱۲۲۷۲۸۷۶۸",
           "۰۲۱۲۶۸۵۱۲۷۷",
           "۰۹۰۳۹۴۰۹۰۴۵"
@@ -79,7 +76,7 @@
       },
       {
         "src": "/assets/images/treatments/dental-implants/dental-veneer.webp",
-        "alt": "درمان لمینت دندان مقرون به صرفه"
+        "alt": "درمان لمینت دندان"
       },
       {
         "src": "/assets/images/treatments/dental-implants/full-mouth-b.webp",
@@ -97,15 +94,11 @@
     "tables": [
       {
         "title": "مقایسه برندهای ایمپلنت دندان",
-        "description": "انتخاب برند ایمپلنت بعد از معاینه و بر اساس بودجه، شرایط استخوان و طرح پروتزی انجام می شود.",
+        "description": "انتخاب برند ایمپلنت بعد از معاینه و بر اساس شرایط استخوان و طرح پروتزی انجام می شود.",
         "columns": [
           {
             "key": "brandType",
             "label": "گروه برند"
-          },
-          {
-            "key": "costLevel",
-            "label": "سطح هزینه"
           },
           {
             "key": "useCase",
@@ -119,19 +112,16 @@
         "rows": [
           {
             "brandType": "ایمپلنت کره ای",
-            "costLevel": "اقتصادی تر",
             "useCase": "بسیاری از درمان های استاندارد",
-            "notes": "گزینه مناسب برای کنترل هزینه، در صورت تایید شرایط درمان"
+            "notes": "انتخاب نهایی پس از معاینه و تایید شرایط درمان انجام می شود"
           },
           {
             "brandType": "ایمپلنت آلمانی",
-            "costLevel": "متوسط تا بالا",
             "useCase": "درمان های با اولویت کیفیت قطعات و پشتیبانی برند",
             "notes": "انتخاب نهایی به وضعیت استخوان و طرح روکش وابسته است"
           },
           {
             "brandType": "ایمپلنت سوئیسی",
-            "costLevel": "بالاتر",
             "useCase": "درمان های پریمیوم یا شرایط خاص",
             "notes": "برای همه بیماران ضروری نیست و باید با معاینه انتخاب شود"
           }
@@ -140,6 +130,9 @@
     ]
   },
   "en": {
+    "title": "Dental Implants in Tehran, Iran",
+    "seoTitle": "Dental Implants in Tehran, Iran | Dr. Babak Khatayee",
+    "seoDescription": "Dental implants in Tehran, Iran at Dr. Babak Khatayee clinic in Zafaraniyeh: treatment steps, implant brands and examples. Call the clinic to book.",
     "heroImage": "/assets/images/home/drb.webp",
     "sections": [
       {
@@ -157,14 +150,12 @@
       },
       {
         "id": 2,
-        "title": "Cost of Implants",
-        "content": "The cost of implants and the payment amount depend on the patient's choice. Korean implants are more affordable, while Swiss and German implants are more expensive. Given the 2 to 4-month period from implant surgery to crown delivery, you can extend the payment period over 4 to 5 months.",
+        "title": "Implant Treatment Timeline",
+        "content": "Implant treatment usually takes 2 to 4 months from implant surgery to crown delivery. For information about the cost of treatment, please call the office: +982122728768, +982126851277, +989039409045.",
         "bold": [
-          "cost of implants",
-          "payment amount",
-          "Korean implants",
-          "Swiss implants",
-          "German implants"
+          "2 to 4 months",
+          "implant surgery",
+          "crown delivery"
         ]
       },
       {
@@ -212,7 +203,7 @@
       },
       {
         "src": "/assets/images/treatments/dental-implants/dental-veneer.webp",
-        "alt": "Affordable dental veneer treatment"
+        "alt": "Dental veneer treatment"
       },
       {
         "src": "/assets/images/treatments/dental-implants/full-mouth-b.webp",

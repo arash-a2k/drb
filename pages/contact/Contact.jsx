@@ -45,7 +45,7 @@ const ContactUs = () => {
         <section className="py-10 bg-gray-50 overflow-hidden">
             <Seo lang={lang} title={seoTitle} description={seoDescription} path="/contact-us" />
             <div className="container mx-auto px-4">
-                <h2 className="text-3xl font-bold mb-6 text-center">{title}</h2>
+                <h1 className="text-3xl font-bold mb-6 text-center">{title}</h1>
                 <div id="map" className="rounded-lg shadow-lg mb-6" style={{ height: '400px', width: '100%' }}></div>
                 <div className="bg-white p-6 rounded-lg shadow-lg text-center">
                    {/* Location Icon */}

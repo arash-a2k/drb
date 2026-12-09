@@ -16,7 +16,7 @@ export default function About() {
         <Seo lang={lang} title={about.seoTitle} description={about.seoDescription} path="/about-us" />
         <section className="pt-6 pb-10 bg-gray-50 overflow-hidden">
         {/** Welcome Section */}
-        <ArticleSolo title={about.header} content={about.content} imageSrc="/assets/images/home/navi-solo.webp" highlights={about.contentHighlights} />
+        <ArticleSolo headingLevel="h1" title={about.header} content={about.content} imageSrc="/assets/images/home/navi-solo.webp" highlights={about.contentHighlights} />
         </section>
 
         <Treatments />

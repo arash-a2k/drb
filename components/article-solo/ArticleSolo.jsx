@@ -2,7 +2,9 @@ import React from 'react';
 import { HighlightedText } from '../common';
 
 export default function ArticleSolo(props) {
-  const { subtitle, title, content, imageSrc, highlights = [] } = props;
+  // headingLevel: 'h1' when this block is the page's main heading (About page).
+  const { subtitle, title, content, imageSrc, highlights = [], headingLevel = 'h2', imageAlt } = props;
+  const Heading = headingLevel;
 
   return (
     <section className="overflow-hidden bg-white py-14 sm:py-20">
@@ -12,7 +14,7 @@ export default function ArticleSolo(props) {
           <img
             className="relative aspect-[4/5] w-full rounded-md object-cover shadow-xl shadow-slate-900/10"
             src={imageSrc}
-            alt="dentist-dr-khatayee"
+            alt={imageAlt || title}
           />
         </div>
 
@@ -22,9 +24,9 @@ export default function ArticleSolo(props) {
               {subtitle}
             </p>
           )}
-          <h2 className="max-w-2xl text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
+          <Heading className="max-w-2xl text-3xl font-black leading-tight text-slate-950 sm:text-4xl lg:text-5xl">
             {title}
-          </h2>
+          </Heading>
           <p className="mt-6 text-base leading-8 text-slate-600 sm:text-lg">
             <HighlightedText text={content} highlights={highlights} />
           </p>

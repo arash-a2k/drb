@@ -1,13 +1,15 @@
 {
-  "slug": "composite-veneers",
+  "slug": "composite-veneer",
   "sourceLanguage": "fa",
   "pageType": "treatment",
   "navPlacement": "treatments",
-  "canonicalPath": "/treatments/composite-veneers",
+  "canonicalPath": "/treatments/composite-veneer",
   "targetKeywords": [
+    "کامپوزیت دندان زعفرانیه",
+    "ونیر کامپوزیت",
+    "کامپوزیت در زعفرانیه",
     "کامپوزیت ونیر دندان",
     "ونیر کامپوزیت مقدس اردبیلی",
-    "کامپوزیت دندان زعفرانیه",
     "فرق لمینت و کامپوزیت دندان",
     "ونیر دندان بدون تراش",
     "اصلاح رنگ دندان",
@@ -15,9 +17,9 @@
   ],
   "content": {
     "fa": {
-      "title": "کامپوزیت ونیر دندان | لبخندی زیبا، طبیعی و درخشان",
-      "seoTitle": "کامپوزیت ونیر دندان زعفرانیه | دکتر خطایی",
-      "seoDescription": "کامپوزیت ونیر دندان برای اصلاح رنگ، فرم و ظاهر دندان‌ها. درمان بدون تراش یا با حداقل تراش. رزرو آنلاین",
+      "title": "کامپوزیت دندان در زعفرانیه | لبخندی زیبا، طبیعی و درخشان",
+      "seoTitle": "کامپوزیت دندان و ونیر کامپوزیت زعفرانیه | دکتر ختایی",
+      "seoDescription": "کامپوزیت دندان در زعفرانیه برای اصلاح رنگ، فرم و ظاهر دندان ها، بدون تراش یا با حداقل تراش. برای مشاوره با مطب دکتر بابک ختایی تماس بگیرید.",
       "intro": "کامپوزیت ونیر دندان یکی از محبوب‌ترین روش‌های زیبایی دندان برای اصلاح فرم، رنگ و ظاهر دندان‌ها و طراحی یک لبخند زیبا و طبیعی است. این درمان معمولاً با حداقل تراش دندان یا در موارد مناسب بدون تراش انجام می‌شود و نتیجه آن می‌تواند لبخندی هماهنگ‌تر و جذاب‌تر باشد.",
       "sections": [
         {
@@ -113,8 +115,8 @@
     },
     "en": {
       "title": "Composite Veneers | Beautiful, Natural, and Radiant Smile",
-      "seoTitle": "Composite Veneers Zafaraniyeh | Dr. Khatayee",
-      "seoDescription": "Composite veneers to improve tooth color, shape, and appearance. Minimal or no-prep treatment. Book online.",
+      "seoTitle": "Composite Veneers in Zafaraniyeh, Tehran | Dr. Khatayee",
+      "seoDescription": "Composite veneers in Zafaraniyeh, Tehran to improve tooth color, shape and appearance with minimal or no preparation. Call the clinic to book.",
       "intro": "Composite veneers are one of the most popular cosmetic dentistry methods for reshaping, changing tooth color, and improving tooth appearance to create a beautiful and natural smile. This treatment is typically performed with minimal tooth preparation or, in suitable cases, with no preparation at all, resulting in a more harmonious and attractive smile.",
       "sections": [
         {
@@ -210,8 +212,8 @@
     },
     "ru": {
       "title": "Композитные виниры | Красивая, естественная и сияющая улыбка",
-      "seoTitle": "Композитные виниры Зафараниех | Др. Хатаи",
-      "seoDescription": "Композитные виниры для улучшения цвета, формы и внешнего вида зубов. Минимальная или без препарирования. Запишитесь онлайн.",
+      "seoTitle": "Композитные виниры в Заферание, Тегеран | Др. Хатаи",
+      "seoDescription": "Композитные виниры в Заферание, Тегеран: улучшение цвета, формы и внешнего вида зубов с минимальным препарированием. Запись по телефону.",
       "intro": "Композитные виниры — один из самых популярных методов косметической стоматологии для изменения формы, цвета и внешнего вида зубов, создания красивой и естественной улыбки. Это лечение обычно проводится с минимальным препарированием зубов или, в подходящих случаях, без препарирования, что дает более гармоничную и привлекательную улыбку.",
       "sections": [
         {
@@ -320,7 +322,7 @@
       "sourcePath": "assets/images/generated/composite-veneers/composite-veneers-02-photo-02.webp",
       "src": "/assets/images/generated/composite-veneers/composite-veneers-02-photo-02.webp",
       "alt": {
-        "fa": "روند درمان کامپوزیت ونیر دندان در مطب دکتر خطایی زعفرانیه",
+        "fa": "روند درمان کامپوزیت ونیر دندان در مطب دکتر ختایی زعفرانیه",
         "en": "Composite veneer treatment process at Dr. Khatayee's office in Zafaraniyeh",
         "ru": "Процесс лечения композитными винирами в кабинете доктора Хатаи в Зафараниехе"
       }
