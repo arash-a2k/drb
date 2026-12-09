@@ -1,7 +1,7 @@
 import React from 'react';
 import { usePathname } from 'expo-router';
 import { useLanguage } from '../../hooks';
-import { ContentSection, DataTable } from '../common';
+import { ContentSection, DataTable, FaqAccordion, TrustStrip } from '../common';
 import * as strings from './treatment.json';
 import * as header from '../header/header.json';
 
@@ -103,30 +103,11 @@ export function TreatmentHero({ title, intro, image, imageAlt }) {
   );
 }
 
-function FaqList({ faq }) {
-  const { t } = useTreatmentText();
-  if (!faq?.length) return null;
-  return (
-    <section id="faq" className="scroll-mt-36 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 md:p-8 shadow-xs">
-      <h2 className="text-xl sm:text-2xl font-black text-slate-950 mb-4">{t.faq}</h2>
-      <div className="divide-y divide-slate-200">
-        {faq.map((item, index) => (
-          <details key={`faq-${index}`} className="group py-4" open={index === 0}>
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 text-start text-base sm:text-lg font-bold text-slate-900">
-              <h3>{item.question}</h3>
-              <span className="mt-1 shrink-0 text-slate-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-            </summary>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed sm:leading-loose text-slate-600">{item.answer}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 /**
  * Article body: sections in reading order in one column, with an "on this page"
- * list and a call card beside it on wide screens.
+ * list and a call card beside it on wide screens. The FAQ comes after it
+ * (TreatmentFaq); the list links to it.
  */
 export function TreatmentBody({ sections = [], tables = [], faq = [] }) {
   const { lang, t } = useTreatmentText();
@@ -152,7 +133,6 @@ export function TreatmentBody({ sections = [], tables = [], faq = [] }) {
             <DataTable key={`${table.title || 'table'}-${index}`} table={table} />
           ))}
 
-          <FaqList faq={faq} />
         </div>
 
         <aside className="hidden lg:block lg:col-span-4">
@@ -182,6 +162,21 @@ export function TreatmentBody({ sections = [], tables = [], faq = [] }) {
       </div>
     </section>
   );
+}
+
+export function TreatmentFaq({ faq = [] }) {
+  const { lang } = useTreatmentText();
+  if (!faq?.length) return null;
+  return (
+    <div id="faq" className="scroll-mt-36">
+      <FaqAccordion faq={faq} lang={lang} />
+    </div>
+  );
+}
+
+export function TreatmentTrustStrip() {
+  const { lang } = useTreatmentText();
+  return <TrustStrip lang={lang} />;
 }
 
 /** Links to the other treatments in the header menu (internal links help search engines find every page). */

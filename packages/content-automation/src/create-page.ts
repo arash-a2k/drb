@@ -114,11 +114,11 @@ function buildPageJson(draft: PageDraft): Record<Language, GeneratedLanguageCont
 }
 
 function buildNormalPageComponent(componentName: string, jsonFileName: string): string {
+  // Same layout as treatment pages: hero, trust strip, sections, FAQ, gallery, call box.
   return `import React from 'react';
 import { useLanguage } from '../../hooks';
 import Seo from '../../components/seo/Seo';
-import { ContentSection, DataTable } from '../../components/common';
-import ImageGrid from '../../components/imageGrid/ImageGrid';
+import ContentWithImageGrid from '../../components/pageTemplates/ContentWithImageGrid';
 import * as text from './${jsonFileName}';
 
 export default function ${componentName}() {
@@ -127,31 +127,24 @@ export default function ${componentName}() {
   const dir = lang === 'fa' ? 'rtl' : 'ltr';
 
   return (
-    <main dir={dir} className="bg-[#f6f8f7] text-slate-950">
-      <Seo lang={lang} title={content.seoTitle} description={content.seoDescription} path="/${jsonFileName.replace('.json', '')}" image={content.heroImage} />
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
-        <h1 className="text-4xl font-black leading-tight sm:text-5xl">{content.title}</h1>
-        {content.intro && <p className="mt-5 text-base leading-8 text-slate-600 sm:text-lg">{content.intro}</p>}
-      </section>
-
-      <section className="bg-white py-10 sm:py-14">
-        <div className="container mx-auto flex flex-col space-y-6 px-4">
-          {content.sections.map((section) => (
-            <ContentSection
-              key={section.id}
-              id={section.id}
-              title={section.title}
-              text={section.content}
-              highlights={section.bold}
-            />
-          ))}
-          {content.tables?.map((table, index) => (
-            <DataTable key={\`\${table.title || 'table'}-\${index}\`} table={table} />
-          ))}
-        </div>
-      </section>
-
-      <ImageGrid title={content.imageTitle} images={content.images} />
+    <main dir={dir}>
+      <Seo
+        lang={lang}
+        title={content.seoTitle}
+        description={content.seoDescription}
+        path="/${jsonFileName.replace('.json', '')}"
+        image={content.heroImage}
+        faq={content.faq}
+      />
+      <ContentWithImageGrid
+        images={content.images}
+        title={content.title}
+        sections={content.sections}
+        heroImage={content.heroImage}
+        intro={content.intro}
+        tables={content.tables}
+        faq={content.faq}
+      />
     </main>
   );
 }
@@ -205,6 +198,7 @@ export default function ${componentName}Page() {
         title={content.seoTitle}
         description={content.seoDescription}
         image={content.heroImage}
+        faq={content.faq}
       />
       <${componentName}Template
         images={content.images}
@@ -214,6 +208,7 @@ export default function ${componentName}Page() {
         heroImage={content.heroImage}
         intro={content.intro}
         tables={content.tables}
+        faq={content.faq}
       />
     </div>
   );

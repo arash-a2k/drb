@@ -65,10 +65,20 @@ export default function Seo({
   // to English content (or, for a Persian-only page, to Persian), so its
   // canonical points at that page.
   languages = siteLanguages,
+  faq = [],
 }) {
   const contentLang = languages.includes(lang) ? lang : (languages.includes('en') ? 'en' : languages[0]);
   const canonical = pageUrl(contentLang, path);
   const dir = contentLang === 'fa' ? 'rtl' : 'ltr';
+  const faqSchema = faq && faq.length > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  } : null;
 
   return (
     <Head>
@@ -87,6 +97,7 @@ export default function Seo({
       <meta property="og:url" content={canonical} />
       <meta property="og:image" content={`${siteUrl}${image}`} />
       <script type="application/ld+json">{JSON.stringify(clinicSchema)}</script>
+      {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
     </Head>
   );
 }

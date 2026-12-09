@@ -19,6 +19,7 @@ export default function TeethWhitening() {
         title={content.seoTitle}
         description={content.seoDescription}
         image={content.heroImage}
+        faq={content.faq}
         languages={['fa']}
       />
       <SoloImageContentImageLines

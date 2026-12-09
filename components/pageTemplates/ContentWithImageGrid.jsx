@@ -1,6 +1,6 @@
 import React from 'react';
 import ImageGrid from '../imageGrid/ImageGrid';
-import { RelatedTreatments, TreatmentBody, TreatmentCta, TreatmentHero, useTreatmentText } from '../treatment/TreatmentParts';
+import { RelatedTreatments, TreatmentBody, TreatmentCta, TreatmentFaq, TreatmentHero, TreatmentTrustStrip, useTreatmentText } from '../treatment/TreatmentParts';
 
 /** Treatment page: the first image leads the hero, the rest form the gallery. */
 export default function ContentWithImageGrid(props) {
@@ -16,7 +16,9 @@ export default function ContentWithImageGrid(props) {
   return (
     <div className="bg-slate-50/50 min-h-screen">
       <TreatmentHero title={title} intro={intro} image={featuredImage} imageAlt={featuredAlt} />
+      <TreatmentTrustStrip />
       <TreatmentBody sections={sections} tables={tables} faq={faq} />
+      <TreatmentFaq faq={faq} />
       {galleryImages.length > 0 ? (
         <ImageGrid images={galleryImages} title={t.gallery} />
       ) : null}
