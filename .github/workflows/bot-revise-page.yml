@@ -67,6 +67,21 @@ jobs:
           ref: ${{ inputs.branch }}
           fetch-depth: 0
 
+      # The PR branch keeps the pipeline code from when the page was created. Run the pipeline from the
+      # commit this workflow was started from instead: master when the bot starts it, or a feature branch
+      # when a developer tests unmerged pipeline changes with `gh workflow run ... --ref <branch>`.
+      # Only the working tree changes, and the commit step stages page content only, so this code is
+      # never committed to the page PR.
+      - name: Use the pipeline code this workflow was started from
+        env:
+          PIPELINE_SHA: ${{ github.sha }}
+        run: |
+          echo "Pipeline code from ${GITHUB_REF_NAME} (${PIPELINE_SHA})"
+          git restore --source="$PIPELINE_SHA" --worktree -- \
+            packages/content-automation/src \
+            packages/content-automation/prompts \
+            packages/content-automation/schemas
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
