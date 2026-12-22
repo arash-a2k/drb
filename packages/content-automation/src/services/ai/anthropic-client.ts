@@ -22,6 +22,9 @@ export const stepSettings: Record<AiTask, StepSettings> = {
   'fidelity-check': { modelEnv: 'ANTHROPIC_MODEL_REVIEW', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 16000 },
   'translate-page': { modelEnv: 'ANTHROPIC_MODEL_TRANSLATE', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 32000 },
   'revise-page': { modelEnv: 'ANTHROPIC_MODEL_REVISE', defaultModel: 'claude-sonnet-5-5', effort: 'high', maxTokens: 32000 },
+  // A yes/no comparison of short titles: Haiku is enough. Rewriting a title needs Sonnet's Persian.
+  'seo-overlap-check': { modelEnv: 'ANTHROPIC_MODEL_CLASSIFY', defaultModel: 'claude-haiku-5-5', effort: 'low', maxTokens: 4000 },
+  'seo-title-fix': { modelEnv: 'ANTHROPIC_MODEL_WRITE', defaultModel: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 4000 },
 };
 
 export function resolveModel(task: AiTask, env: NodeJS.ProcessEnv = process.env): string {

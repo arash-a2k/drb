@@ -147,3 +147,34 @@ export const revisionSchema: Schema = {
     imageAlt: { type: 'array', items: imageAltSchema },
   },
 };
+
+/** Does the new page's SEO title aim at a search another page already owns? */
+export const seoOverlapCheckSchema: Schema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['overlaps'],
+  properties: {
+    overlaps: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['page', 'reason'],
+        properties: {
+          page: { type: 'string' },
+          reason: { type: 'string' },
+        },
+      },
+    },
+  },
+};
+
+/** A replacement SEO title in every language. */
+export const seoTitleFixSchema: Schema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['seoTitle'],
+  properties: {
+    seoTitle: imageAltSchema,
+  },
+};

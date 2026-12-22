@@ -10,6 +10,8 @@ import { AnthropicModelClient } from '../services/ai/anthropic-client.ts';
 import { generatePage, validateDraft } from '../create-page.ts';
 import { collectImageFiles, optimizeImage, type OptimizedImage } from '../optimize-images.ts';
 import { generateSeoSlug, resolveUniqueSlug, slugify, validateSlugAvailability, validateSlugFormat } from '../shared/slug.ts';
+import { loadTakenSearches } from '../shared/search-registry.ts';
+import { describeSeoTitleCheck } from '../services/ai/seo-title-check.ts';
 
 class MockCliModelClient implements AiModelClient {
   private readonly slug: string;
@@ -55,6 +57,10 @@ class MockCliModelClient implements AiModelClient {
       return JSON.stringify({ unsupportedClaims: [], pricingContent: [], missingSourcePoints: [], meaningChanges: [] });
     }
 
+    if (request.task === 'seo-overlap-check') {
+      return JSON.stringify({ overlaps: [] });
+    }
+
     const input = request.input as { persianContent: { sections: Array<{ id: string }> }; imageCount: number };
     const englishTitle = this.slug.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ');
     return JSON.stringify({
@@ -93,6 +99,8 @@ export type RunPipelineOptions = {
   pageType?: PageType;
   contentMode?: ContentMode;
   useMockAi?: boolean;
+  /** Telegram file IDs of the photos, in the same order as the downloaded files (photo_01, photo_02, ...). */
+  photoFileIds?: string[];
 };
 
 export type PipelineResult = {
@@ -106,6 +114,10 @@ export type PipelineResult = {
   reviewWarnings: string[];
   generatedFiles: string[];
   imagesCount: number;
+  /** Persian SEO title, shown in the Telegram preview message. */
+  seoTitle: string;
+  /** Set when the first SEO title competed with another page and was rewritten. */
+  seoTitleNote: string;
 };
 
 export { validateSlugFormat as validateSlug };
@@ -126,12 +138,15 @@ export async function runCreatePagePipeline(options: RunPipelineOptions): Promis
   const draftImages: PageDraftImageInput[] = [];
   if (options.images && options.images.length > 0) {
     const rawImageFiles = collectImageFiles(options.images);
+    // Each photo keeps its Telegram file ID, so the bot can show the photos again to reorder them.
+    const fileIds = options.photoFileIds && options.photoFileIds.length === rawImageFiles.length ? options.photoFileIds : [];
     for (let i = 0; i < rawImageFiles.length; i += 1) {
       const optimized = await optimizeImage(rawImageFiles[i], i, { slug });
       draftImages.push({
         src: optimized.publicSrc,
         sourcePath: optimized.outputPath,
         altHint: title,
+        ...(fileIds[i] ? { telegramFileId: fileIds[i] } : {}),
       });
     }
   }
@@ -158,6 +173,7 @@ export async function runCreatePagePipeline(options: RunPipelineOptions): Promis
       pageGoal: options.pageGoal,
       preferredPageType: options.pageType,
       images: draftImages,
+      takenSearches: loadTakenSearches(slug),
     },
     client,
     { logger },
@@ -188,6 +204,8 @@ export async function runCreatePagePipeline(options: RunPipelineOptions): Promis
     reviewWarnings: report.reviewWarnings,
     generatedFiles,
     imagesCount: draftImages.length,
+    seoTitle: draft.content.fa.seoTitle,
+    seoTitleNote: report.seoTitleCheck ? describeSeoTitleCheck(report.seoTitleCheck) : '',
   };
 
   // Always write deterministic result file for CI workflows to read
@@ -206,6 +224,7 @@ function parseCliArgs(argv: string[]): RunPipelineOptions {
   let pageGoal: string | undefined;
   let pageType: PageType | undefined;
   let contentMode: ContentMode | undefined;
+  let photoFileIds: string[] = [];
   let useMockAi = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -234,12 +253,15 @@ function parseCliArgs(argv: string[]): RunPipelineOptions {
     } else if (arg === '--mode' && argv[i + 1]) {
       contentMode = parseContentMode(argv[i + 1]);
       i += 1;
+    } else if (arg === '--photo-file-ids' && argv[i + 1]) {
+      photoFileIds = argv[i + 1].split(',').map((s) => s.trim()).filter(Boolean);
+      i += 1;
     } else if (arg === '--mock') {
       useMockAi = true;
     }
   }
 
-  return { title, text, slug, images, sourceLanguage, pageGoal, pageType, contentMode, useMockAi };
+  return { title, text, slug, images, sourceLanguage, pageGoal, pageType, contentMode, useMockAi, photoFileIds };
 }
 
 const isDirectRun = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

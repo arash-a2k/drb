@@ -16,8 +16,12 @@ on:
         required: true
         type: string
       revision_text:
-        description: 'Revision requested by dentist'
-        required: true
+        description: 'Revision requested by dentist (leave empty for a photo edit)'
+        required: false
+        type: string
+      photo_order:
+        description: 'Photo edit instead of a text revision: the file names to keep, in order, comma-separated (the first is the main photo)'
+        required: false
         type: string
 
 permissions:
@@ -82,13 +86,25 @@ jobs:
           ANTHROPIC_MODEL_REVISE: ${{ vars.ANTHROPIC_MODEL_REVISE }}
           IN_SLUG: ${{ inputs.slug }}
           IN_REVISION: ${{ inputs.revision_text }}
+          IN_PHOTO_ORDER: ${{ inputs.photo_order }}
         run: |
           set +e
           PIPE_STDERR=$(mktemp)
-          node --experimental-strip-types packages/content-automation/src/cli/run-revise-page.ts \
-            --slug "$IN_SLUG" \
-            --revision "$IN_REVISION" 2>"$PIPE_STDERR"
-          EXIT_CODE=$?
+          if [ -n "$IN_PHOTO_ORDER" ]; then
+            # Photo edit: no AI call, only the image list changes
+            node --experimental-strip-types packages/content-automation/src/cli/run-photo-edit.ts \
+              --slug "$IN_SLUG" \
+              --action "set:$IN_PHOTO_ORDER" 2>"$PIPE_STDERR"
+            EXIT_CODE=$?
+          elif [ -z "$IN_REVISION" ]; then
+            echo "Nothing to do: send revision notes or a photo edit." > "$PIPE_STDERR"
+            EXIT_CODE=1
+          else
+            node --experimental-strip-types packages/content-automation/src/cli/run-revise-page.ts \
+              --slug "$IN_SLUG" \
+              --revision "$IN_REVISION" 2>"$PIPE_STDERR"
+            EXIT_CODE=$?
+          fi
           set -e
 
           if [ $EXIT_CODE -ne 0 ]; then
@@ -108,6 +124,12 @@ jobs:
             echo "change_summary<<CHANGE_SUMMARY_EOF"
             node -p "require('./$RESULT_FILE').changeSummary || ''"
             echo "CHANGE_SUMMARY_EOF"
+            echo "seo_title<<SEO_TITLE_EOF"
+            node -p "require('./$RESULT_FILE').seoTitle || ''"
+            echo "SEO_TITLE_EOF"
+            echo "seo_note<<SEO_NOTE_EOF"
+            node -p "require('./$RESULT_FILE').seoTitleNote || ''"
+            echo "SEO_NOTE_EOF"
           } >> "$GITHUB_OUTPUT"
 
       # H1: Strict validation gate directly targeting the revised draft
@@ -134,12 +156,18 @@ jobs:
         env:
           IN_SLUG: ${{ inputs.slug }}
           IN_REVISION: ${{ inputs.revision_text }}
+          IN_PHOTO_ORDER: ${{ inputs.photo_order }}
           BRANCH: ${{ inputs.branch }}
         run: |
           git config user.name "drb-bot"
           git config user.email "bot@dr-khatayee.com"
-          git add assets/ pages/ app/ components/ packages/content-automation/drafts/
-          git commit -m "Apply revision for ${IN_SLUG}: ${IN_REVISION}"
+          # -A also stages photos the edit removed
+          git add -A assets/ pages/ app/ components/ packages/content-automation/drafts/
+          if [ -n "$IN_PHOTO_ORDER" ]; then
+            git commit -m "Edit photos for ${IN_SLUG}: ${IN_PHOTO_ORDER}"
+          else
+            git commit -m "Apply revision for ${IN_SLUG}: ${IN_REVISION}"
+          fi
           git push origin "$BRANCH"
 
       # H3: Export static preview with step-level env and assert presence of noindex meta tag
@@ -251,6 +279,8 @@ jobs:
           SLUG: ${{ inputs.slug }}
           CHANGE_SUMMARY: ${{ steps.revise.outputs.change_summary }}
           PREVIEW_URL: ${{ steps.deploy_preview.outputs.preview_url }}
+          SEO_TITLE: ${{ steps.revise.outputs.seo_title }}
+          SEO_NOTE: ${{ steps.revise.outputs.seo_note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # NOTE: This block is executed as a single-quoted shell string. Do NOT use single quotes anywhere in the script below.
@@ -281,6 +311,11 @@ jobs:
             const runUrl = process.env.RUN_URL;
             const changeSummary = (process.env.CHANGE_SUMMARY || "").trim();
             const changeLine = changeSummary ? `📝 <b>Changes:</b> ${escapeHtml(changeSummary)}\n` : "";
+            const seoTitle = (process.env.SEO_TITLE || "").trim();
+            const seoNote = (process.env.SEO_NOTE || "").trim();
+            const seoLine = seoTitle
+              ? `🔎 <b>SEO title:</b> ${escapeHtml(seoTitle)}\n` + (seoNote ? `<i>${escapeHtml(seoNote)}</i>\n` : "")
+              : "";
 
             let errorDetail = "";
             if (fs.existsSync("/tmp/workflow-error.txt")) {
@@ -291,7 +326,7 @@ jobs:
 
             let text = "";
             if (jobStatus === "success" && deployStatus === "success") {
-              text = `🔄 <b>Preview Updated with Revisions!</b>\n\n📄 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n${changeLine}🔗 <b>Refreshed Preview:</b> ${previewUrl}\n\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
+              text = `🔄 <b>Preview Updated with Revisions!</b>\n\n📄 <b>Slug:</b> <code>${escapeHtml(slug)}</code>\n${changeLine}${seoLine}🔗 <b>Refreshed Preview:</b> ${previewUrl}\n\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo reorder photos or choose the main photo: /photos\nTo approve for publication: /approve</i>`;
             } else if (errorDetail) {
               text = `❌ <b>Revision failed:</b>\n\n⚠️ ${escapeHtml(errorDetail)}\n\nCheck the GitHub Actions run for details:\n${runUrl}`;
             } else {

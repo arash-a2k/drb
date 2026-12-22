@@ -211,3 +211,44 @@ export async function getLatestClinicalApproval(
     return null;
   }
 }
+
+/** The parts of a generated page's draft (packages/content-automation/drafts/<slug>.draft.json) the bot uses. */
+export type PageDraftSummary = {
+  slug: string;
+  pageType?: string;
+  navPlacement?: string;
+  images: Array<{ src: string; telegramFileId?: string; alt?: { fa?: string } }>;
+};
+
+/** Reads a page's draft from a PR branch, or undefined if it cannot be read. */
+export async function fetchPageDraft(config: BotConfig, slug: string, branch: string): Promise<PageDraftSummary | undefined> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return undefined;
+  try {
+    const token = await getGitHubDispatchToken(config);
+    const repo = config.githubRepo || 'arash-a2k/drb';
+    const url = `https://api.github.com/repos/${repo}/contents/packages/content-automation/drafts/${slug}.draft.json?ref=${encodeURIComponent(branch)}`;
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github.raw+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      logger.warn('Could not read the page draft from GitHub', { status: res.status, slug, branch });
+      return undefined;
+    }
+    const draft = (await res.json()) as PageDraftSummary;
+    return Array.isArray(draft.images) ? draft : undefined;
+  } catch (error) {
+    logger.warn('Error reading the page draft from GitHub', { error: error instanceof Error ? error.message : String(error) });
+    return undefined;
+  }
+}
+
+/** Preview URL of a generated page, e.g. https://preview.dr-khatayee.com/fa/treatments/dental-services. */
+export function previewUrlFor(draft: Pick<PageDraftSummary, 'slug' | 'pageType' | 'navPlacement'>): string {
+  const isTreatment = draft.pageType === 'treatment' || draft.navPlacement === 'treatments';
+  return `https://preview.dr-khatayee.com/fa/${isTreatment ? 'treatments/' : ''}${draft.slug}`;
+}

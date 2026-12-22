@@ -24,9 +24,14 @@ export const SEO_TARGETS: Record<string, SearchTargets> = {
   'root-canal-treatment': { primary: 'عصب کشی دندان زعفرانیه', related: ['درمان ریشه دندان', 'عصب کشی در زعفرانیه'] },
   'gum-treatment': { primary: 'درمان لثه زعفرانیه', related: ['دکتر لثه در زعفرانیه', 'جراحی لثه'] },
   'smile-makeover': { primary: 'طراحی لبخند زعفرانیه', related: ['طراحی لبخند', 'اسمایل دیزاین', 'لبخند هالیوودی'] },
+  // Overview of all services; links to the treatment pages rather than competing with them.
+  'dental-services': { primary: 'خدمات دندانپزشکی زعفرانیه', related: ['دندانپزشکی زعفرانیه', 'دندانپزشکی مقدس اردبیلی'] },
 };
 
-/** Targets for a slug; "dental-laminates-2" uses the "dental-laminates" targets. */
+/**
+ * Targets for a slug. A numbered page ("dental-laminates-2") gets none: the original page already owns
+ * those searches, so the numbered one must find its own angle (see search-registry.ts).
+ */
 export function searchTargetsForSlug(slug: string): SearchTargets | undefined {
-  return SEO_TARGETS[slug] || SEO_TARGETS[slug.replace(/-\d+$/, '')];
+  return SEO_TARGETS[slug];
 }

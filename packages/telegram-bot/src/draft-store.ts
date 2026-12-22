@@ -1,4 +1,5 @@
 import { logger } from './logger.ts';
+import type { PhotoEditState } from './photos.ts';
 
 /** `preserve` = Light Touch (keep the dentist's text), `rewrite` = SEO Rewrite. */
 export type ContentMode = 'preserve' | 'rewrite';
@@ -16,6 +17,8 @@ export type UserDraft = {
   customSlug?: string;
   /** The next text message is the new URL ending, not page text. */
   awaitingSlug?: boolean;
+  /** Photo reordering in progress (the draft card's Photos button or /photos on an open PR). */
+  photoEdit?: PhotoEditState;
   activeBranch?: string;
   pageType?: string;
   contentMode?: ContentMode;

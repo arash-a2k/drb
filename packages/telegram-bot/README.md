@@ -312,6 +312,7 @@ For local development or testing without Cloud Run, you can run the bot in long-
 | `/cancel` | Allowlisted | Discards the current draft session. |
 | `/status` | Allowlisted | Displays active draft intake card, or queries GitHub for the current open PR and stage. |
 | `/revise <notes>` | Allowlisted | Requests changes on the active preview (e.g. `/revise shorten intro and focus on ceramic veneers`). |
+| `/photos` | Allowlisted | Shows the photos numbered: tap ⭐ to make one the main photo (the first photo, at the top of the page), 🗑 to remove one, or send the order as numbers (`3 1 2`). Before generation the draft card's **Photos** button does the same and saves at once; on an open PR the changes are sent with **Apply**, and the preview is rebuilt without an AI call. |
 | `/approve` | Allowlisted | Clinically approves the current preview. Marks PR ready for review and records clinician sign-off on GitHub. |
 
 ---
