@@ -67,6 +67,16 @@ jobs:
           ref: ${{ inputs.branch }}
           fetch-depth: 0
 
+      # The PR branch keeps the pipeline code from when the page was created. Run master's pipeline
+      # (photo edits, SEO title check, ...) on the branch's content instead. Only the working tree
+      # changes, and the commit step stages page content only, so this code is never committed.
+      - name: Use the latest pipeline code
+        run: |
+          git restore --source=origin/master --worktree -- \
+            packages/content-automation/src \
+            packages/content-automation/prompts \
+            packages/content-automation/schemas
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
