@@ -29,6 +29,10 @@
           {
             "text": "طراحی لبخند",
             "link": "treatments/smile-makeover"
+          },
+          {
+            "text": "خدمات دندانپزشکی در زعفرانیه: لمینت و کامپوزیت",
+            "link": "treatments/dental-services"
           }
         ]
       },
@@ -55,6 +59,10 @@
           {
             "text": "Dental Laminates",
             "link": "treatments/dental-laminates"
+          },
+          {
+            "text": "Dental Services in Zaferaniyeh: Laminates and Composite",
+            "link": "treatments/dental-services"
           }
         ]
       },
@@ -81,6 +89,10 @@
           {
             "text": "Керамические виниры",
             "link": "treatments/dental-laminates"
+          },
+          {
+            "text": "Стоматологические услуги в Заферание: люминиры и композит",
+            "link": "treatments/dental-services"
           }
         ]
       },
