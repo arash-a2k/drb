@@ -12,6 +12,10 @@ export type UserDraft = {
   text?: string;
   photoFileIds: string[];
   activeSlug?: string;
+  /** URL ending the dentist chose in Telegram instead of the numbered default. */
+  customSlug?: string;
+  /** The next text message is the new URL ending, not page text. */
+  awaitingSlug?: boolean;
   activeBranch?: string;
   pageType?: string;
   contentMode?: ContentMode;

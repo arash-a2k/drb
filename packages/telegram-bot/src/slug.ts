@@ -45,3 +45,51 @@ export function generateSeoSlug(title: string, text = ''): string {
 
   return `treatment-${Date.now().toString(36)}`;
 }
+
+export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Repo paths that mean a slug is taken; same list as content-automation's checkSlugCollision. */
+export function slugCandidatePaths(slug: string): string[] {
+  return [
+    `pages/${slug}`,
+    `app/${slug}.js`,
+    `app/${slug}.jsx`,
+    `app/${slug}`,
+    `app/[lang]/${slug}.jsx`,
+    `app/[lang]/${slug}.js`,
+    `app/[lang]/${slug}`,
+    `app/[lang]/treatments/${slug}`,
+    `app/treatments/${slug}`,
+    `packages/content-automation/drafts/${slug}.draft.json`,
+  ];
+}
+
+/** First free slug: the slug itself, else slug-2, slug-3, ... (what the pipeline does by default). */
+export function nextFreeSlug(baseSlug: string, isTaken: (slug: string) => boolean): string {
+  let candidate = baseSlug;
+  let counter = 2;
+  while (isTaken(candidate) && counter < 100) {
+    candidate = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+  return candidate;
+}
+
+/**
+ * Turns what the dentist typed into a slug, or returns an error to show them.
+ * Accepts a bare slug or a pasted URL/path, e.g. "/fa/treatments/composite-veneer-zaferaniyeh".
+ */
+export function parseSlugInput(input: string): { slug?: string; error?: string } {
+  const lastSegment = input.trim().toLowerCase().replace(/\/+$/, '').split('/').pop() || '';
+  const slug = lastSegment.replace(/\s+/g, '-');
+  if (!SLUG_REGEX.test(slug)) {
+    return { error: 'Use only English lowercase letters, numbers and single hyphens, e.g. `composite-veneer-zaferaniyeh`.' };
+  }
+  if (slug.length < 3 || slug.length > 60) {
+    return { error: 'The URL ending must be 3 to 60 characters long.' };
+  }
+  if (/^page-\d+$/.test(slug) || /^treatment-[a-z0-9]+$/.test(slug)) {
+    return { error: 'Please choose a descriptive URL ending, e.g. `composite-veneer-zaferaniyeh`.' };
+  }
+  return { slug };
+}
