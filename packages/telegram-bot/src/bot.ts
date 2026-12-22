@@ -19,7 +19,8 @@ import {
   getLatestClinicalApproval,
 } from './github-pr.ts';
 import { logger } from './logger.ts';
-import { generateSeoSlug } from './slug.ts';
+import { generateSeoSlug, parseSlugInput } from './slug.ts';
+import { clearSlugCache, isSlugTaken, resolveNewPageSlug, type SlugCheck } from './slug-availability.ts';
 
 const dentistCommands = [
   ['/start', 'Onboarding and authorization check'],
@@ -121,6 +122,29 @@ function buildHelpText(): string {
   return lines.join('\n');
 }
 
+/** Sets the URL ending the dentist typed after tapping Change URL. */
+async function handleSlugReply(ctx: Context, config: BotConfig, draft: UserDraft, input: string): Promise<void> {
+  const keepKeyboard = () => new InlineKeyboard().text('« Keep the suggested URL', `action:keep_slug:${draft.draftId}`);
+  const parsed = parseSlugInput(input);
+  if (!parsed.slug) {
+    await ctx.reply(`⚠️ ${parsed.error}`, { reply_markup: keepKeyboard(), parse_mode: 'Markdown' });
+    return;
+  }
+  if (await isSlugTaken(config, parsed.slug)) {
+    await ctx.reply(`⚠️ \`/treatments/${parsed.slug}\` is already used. Send another URL ending, or keep the suggested one.`, {
+      reply_markup: keepKeyboard(),
+      parse_mode: 'Markdown',
+    });
+    return;
+  }
+  draft.customSlug = parsed.slug;
+  draft.activeSlug = undefined;
+  draft.awaitingSlug = false;
+  await saveDraft(config.storageBucket, draft);
+  const card = await intakeCard(config, draft);
+  await ctx.reply(`✅ URL set to \`/treatments/${parsed.slug}\`.\n\n${card.text}`, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
+}
+
 const MAX_DISPATCHES_PER_DAY = 5;
 const userDispatchTimestamps = new Map<number, number[]>();
 
@@ -190,17 +214,32 @@ const formatLabels: Record<string, string> = {
   'gallery-only': '📸 Gallery Only',
 };
 
-function buildIntakeCard(session: UserSession): { text: string; keyboard: InlineKeyboard } {
+/**
+ * URL ending a draft will be created with. A slug the bot picks from the text gets -2, -3, ...
+ * when a page or open PR already uses it; the dentist can choose another with Change URL.
+ */
+async function draftSlugCheck(config: BotConfig, draft: UserDraft): Promise<SlugCheck> {
+  if (draft.activeSlug && !/^page-\d+$/.test(draft.activeSlug)) return { slug: draft.activeSlug };
+  if (draft.customSlug) return { slug: draft.customSlug };
+  return resolveNewPageSlug(config, generateSeoSlug(draft.title || '', draft.text || ''));
+}
+
+async function intakeCard(config: BotConfig, draft: UserDraft): Promise<{ text: string; keyboard: InlineKeyboard }> {
+  const slugCheck = draft.title || draft.text ? await draftSlugCheck(config, draft) : undefined;
+  return buildIntakeCard(draft, slugCheck);
+}
+
+function buildIntakeCard(session: UserSession, slugCheck?: SlugCheck): { text: string; keyboard: InlineKeyboard } {
   const titleText = session.title ? `📝 *Title:* ${session.title}` : '📝 *Title:* _(Send text to set)_';
   const photoText = `📸 *Photos:* ${session.photoFileIds.length} uploaded`;
   const formatText = `🎨 *Layout:* ${session.pageType ? (formatLabels[session.pageType] || session.pageType) : '⚡ Auto (AI Recommended)'}`;
   const mode = draftContentMode(session);
   const modeText = `🧭 *Mode:* ${contentModeLabels[mode]} (${contentModeDescriptions[mode]})`;
   const charsText = session.text ? `🧾 *Text:* ${session.text.length} characters` : '';
-  const slug = session.activeSlug && !/^page-\d+$/.test(session.activeSlug)
-    ? session.activeSlug
-    : generateSeoSlug(session.title || '', session.text || '');
-  const slugText = session.title || session.text ? `🔗 *SEO URL:* \`/treatments/${slug}\`` : '';
+  const slugText = slugCheck ? `🔗 *SEO URL:* \`/treatments/${slugCheck.slug}\`` : '';
+  const slugTakenText = slugCheck?.takenBase
+    ? `ℹ️ A page at \`/treatments/${slugCheck.takenBase}\` already exists, so a number was added. Tap *Change URL* to choose a different one.`
+    : '';
 
   const textLines = [
     '📄 *Page Draft Session*',
@@ -212,6 +251,7 @@ function buildIntakeCard(session: UserSession): { text: string; keyboard: Inline
   ];
   if (charsText) textLines.push(charsText);
   if (slugText) textLines.push(slugText);
+  if (slugTakenText) textLines.push(slugTakenText);
   textLines.push(
     '',
     session.title
@@ -223,6 +263,9 @@ function buildIntakeCard(session: UserSession): { text: string; keyboard: Inline
   const keyboard = new InlineKeyboard();
   if (session.title || session.text) {
     keyboard.text('🚀 Generate Preview', `action:generate:${session.draftId}`).row();
+  }
+  if (slugCheck?.takenBase || session.customSlug) {
+    keyboard.text('🔗 Change URL', `action:change_slug:${session.draftId}`).row();
   }
   const otherMode: ContentMode = mode === 'preserve' ? 'rewrite' : 'preserve';
   keyboard
@@ -311,7 +354,7 @@ export function createTelegramBot(config: BotConfig): Bot {
 
     // 1. If persistent draft has content being actively composed, show draft card
     if (draft && (draft.title || draft.photoFileIds.length)) {
-      const card = buildIntakeCard(draft);
+      const card = await intakeCard(config, draft);
       await ctx.reply(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
       return;
     }
@@ -556,10 +599,9 @@ export function createTelegramBot(config: BotConfig): Bot {
     const text = draft.text || draft.title || '';
     const photoFileIds = draft.photoFileIds.join(',');
 
-    const computedSlug = draft.activeSlug && !/^page-\d+$/.test(draft.activeSlug)
-      ? draft.activeSlug
-      : generateSeoSlug(title, text);
+    const { slug: computedSlug } = await draftSlugCheck(config, draft);
     draft.activeSlug = computedSlug;
+    draft.awaitingSlug = false;
     draft.status = 'dispatching';
     await saveDraft(config.storageBucket, draft);
 
@@ -577,6 +619,7 @@ export function createTelegramBot(config: BotConfig): Bot {
       draft.status = 'dispatched';
       draft.lastDispatchedAt = new Date().toISOString();
       await saveDraft(config.storageBucket, draft);
+      clearSlugCache();
 
       const rerunKeyboard = new InlineKeyboard()
         .text('🔄 Re-run Preview', `action:generate:${draft.draftId}`);
@@ -597,6 +640,40 @@ export function createTelegramBot(config: BotConfig): Bot {
     }
   });
 
+  bot.callbackQuery(/^action:change_slug:(.+)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const draft = await getDraft(config.storageBucket, ctx.match[1]);
+    if (!draft) {
+      await ctx.reply('Draft not found. Send /newpage to start.');
+      return;
+    }
+    if (draft.status !== 'draft' && draft.status !== 'failed') {
+      await ctx.reply('This page was already sent for generation, so its URL can no longer be changed here.');
+      return;
+    }
+    draft.awaitingSlug = true;
+    await saveDraft(config.storageBucket, draft);
+    const { slug } = await draftSlugCheck(config, draft);
+    const keyboard = new InlineKeyboard().text(`« Keep /treatments/${slug}`, `action:keep_slug:${draft.draftId}`);
+    await ctx.reply(
+      '🔗 Send the new URL ending in English, for example `composite-veneer-zaferaniyeh`.\nUse only lowercase letters, numbers and hyphens.',
+      { reply_markup: keyboard, parse_mode: 'Markdown' }
+    );
+  });
+
+  bot.callbackQuery(/^action:keep_slug:(.+)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const draft = await getDraft(config.storageBucket, ctx.match[1]);
+    if (!draft) {
+      await ctx.reply('Draft not found. Send /newpage to start.');
+      return;
+    }
+    draft.awaitingSlug = false;
+    await saveDraft(config.storageBucket, draft);
+    const card = await intakeCard(config, draft);
+    await ctx.reply(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
+  });
+
   bot.callbackQuery(/^action:set_mode:(.+):(preserve|rewrite)$/, async (ctx) => {
     await ctx.answerCallbackQuery();
     const draftId = ctx.match[1];
@@ -610,7 +687,7 @@ export function createTelegramBot(config: BotConfig): Bot {
     draft.contentMode = mode;
     await saveDraft(config.storageBucket, draft);
 
-    const card = buildIntakeCard(draft);
+    const card = await intakeCard(config, draft);
     await ctx.editMessageText(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 
@@ -657,7 +734,7 @@ export function createTelegramBot(config: BotConfig): Bot {
     draft.pageType = format === 'auto' ? undefined : format;
     await saveDraft(config.storageBucket, draft);
 
-    const card = buildIntakeCard(draft);
+    const card = await intakeCard(config, draft);
     await ctx.editMessageText(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 
@@ -669,7 +746,7 @@ export function createTelegramBot(config: BotConfig): Bot {
       await ctx.reply('Draft not found. Send /newpage to start.');
       return;
     }
-    const card = buildIntakeCard(draft);
+    const card = await intakeCard(config, draft);
     await ctx.editMessageText(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 
@@ -713,7 +790,7 @@ export function createTelegramBot(config: BotConfig): Bot {
     }
 
     await saveDraft(config.storageBucket, draft);
-    const card = buildIntakeCard(draft);
+    const card = await intakeCard(config, draft);
     await ctx.reply(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 
@@ -729,6 +806,13 @@ export function createTelegramBot(config: BotConfig): Bot {
       return;
     }
 
+    const activeDraftId = await getUserActiveDraftId(config.storageBucket, userId);
+    const activeDraft = activeDraftId ? await getDraft(config.storageBucket, activeDraftId) : undefined;
+    if (activeDraft?.awaitingSlug && (activeDraft.status === 'draft' || activeDraft.status === 'failed')) {
+      await handleSlugReply(ctx, config, activeDraft, text);
+      return;
+    }
+
     const { draft, startedNew } = await getDraftForNewContent(config, userId, ctx.chat ? String(ctx.chat.id) : undefined);
     if (startedNew) await ctx.reply(NEW_DRAFT_NOTICE);
     if (!appendDraftText(draft, text)) {
@@ -737,7 +821,7 @@ export function createTelegramBot(config: BotConfig): Bot {
     }
 
     await saveDraft(config.storageBucket, draft);
-    const card = buildIntakeCard(draft);
+    const card = await intakeCard(config, draft);
     await ctx.reply(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
   });
 

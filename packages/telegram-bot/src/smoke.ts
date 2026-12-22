@@ -88,6 +88,25 @@ async function main(): Promise<void> {
   assert(!appendDraftText(multiMessageDraft, 'x'.repeat(MAX_SOURCE_TEXT_CHARS)), 'text over the limit should be refused');
   assert(!multiMessageDraft.text?.includes('xxxx'), 'refused text should not be added');
 
+  // A slug that is taken gets -2 (then -3, ...) by default; the dentist can type another one
+  const { nextFreeSlug, parseSlugInput, slugCandidatePaths } = await import('./slug.ts');
+  const takenPaths = new Set(['app/[lang]/treatments/composite-veneer', 'app/[lang]/treatments/composite-veneer-2']);
+  const isTaken = (slug: string) => slugCandidatePaths(slug).some((p) => takenPaths.has(p));
+  assert(nextFreeSlug('teeth-whitening-kids', isTaken) === 'teeth-whitening-kids', 'a free slug should be kept');
+  assert(nextFreeSlug('composite-veneer', isTaken) === 'composite-veneer-3', 'a taken slug should get the next free number');
+  assert(parseSlugInput('composite-veneer-zaferaniyeh').slug === 'composite-veneer-zaferaniyeh', 'a plain slug should be accepted');
+  assert(parseSlugInput('https://dr-khatayee.com/fa/treatments/Composite-Veneer-Tehran/').slug === 'composite-veneer-tehran', 'a pasted URL should give its last part');
+  assert(parseSlugInput('veneer zaferaniyeh').slug === 'veneer-zaferaniyeh', 'spaces should become hyphens');
+  assert(Boolean(parseSlugInput('کامپوزیت').error), 'a Persian slug should be refused');
+  assert(Boolean(parseSlugInput('a--b').error), 'double hyphens should be refused');
+  assert(Boolean(parseSlugInput('ab').error), 'a too short slug should be refused');
+
+  // Without GitHub access the bot keeps its own slug and the workflow still numbers it
+  const { resolveNewPageSlug, isSlugTaken } = await import('./slug-availability.ts');
+  const offline = await resolveNewPageSlug(config, 'composite-veneer');
+  assert(offline.slug === 'composite-veneer' && !offline.takenBase, 'an unreadable repo should leave the slug unchanged');
+  assert((await isSlugTaken(config, 'composite-veneer')) === undefined, 'an unreadable repo should give an unknown result');
+
   console.log('Telegram bot scaffold smoke check passed.');
 }
 
