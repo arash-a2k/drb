@@ -107,6 +107,24 @@ async function main(): Promise<void> {
   assert(offline.slug === 'composite-veneer' && !offline.takenBase, 'an unreadable repo should leave the slug unchanged');
   assert((await isSlugTaken(config, 'composite-veneer')) === undefined, 'an unreadable repo should give an unknown result');
 
+  // Photos: numbers refer to the photos as shown, so they stay valid after earlier edits
+  const photos = await import('./photos.ts');
+  const shownState = { target: 'draft' as const, shown: ['a', 'b', 'c', 'd'], working: ['a', 'b', 'c', 'd'] };
+  const main3 = photos.makeMainPhoto(shownState, 3).state!;
+  assert(main3.working.join('') === 'cabd', 'making photo 3 main moves it to the front');
+  const removed2 = photos.removePhoto(main3, 2).state!;
+  assert(removed2.working.join('') === 'cad', 'photo 2 is still the photo shown as 2 after an earlier edit');
+  assert(photos.describePhotoOrder(removed2) === '⭐3 · 1 · 4  (removed: 2)', 'the order is described with the shown numbers');
+  assert(Boolean(photos.removePhoto(removed2, 2).error), 'a removed photo cannot be removed again');
+  assert(photos.setPhotoOrder(removed2, '۴ ۱ ۳').state?.working.join('') === 'dac', 'Persian digits work in a typed order');
+  assert(photos.setPhotoOrder(removed2, '4,1,3').state?.working.join('') === 'dac', 'commas work in a typed order');
+  assert(Boolean(photos.setPhotoOrder(removed2, '4 1').error), 'an order missing a photo is refused');
+  assert(Boolean(photos.setPhotoOrder(removed2, '4 1 1').error), 'a photo listed twice is refused');
+  assert(Boolean(photos.setPhotoOrder(removed2, '4 1 2').error), 'a removed photo cannot be ordered');
+  assert(Boolean(photos.removePhoto({ ...shownState, working: ['a'] }, 1).error), 'the last photo cannot be removed');
+  assert(photos.looksLikePhotoOrder('3 1 2') && photos.looksLikePhotoOrder('۳،۱،۲') && !photos.looksLikePhotoOrder('ایمپلنت ۲ مرحله دارد'), 'only number-only messages are read as an order');
+  assert(!photos.photoOrderChanged(shownState) && photos.photoOrderChanged(main3), 'unchanged orders are detected');
+
   console.log('Telegram bot scaffold smoke check passed.');
 }
 

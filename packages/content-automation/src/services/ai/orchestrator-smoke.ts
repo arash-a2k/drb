@@ -10,6 +10,8 @@ import { searchTargetsForSlug } from '../../shared/seo-targets.ts';
 import { generateSeoSlug } from '../../shared/slug.ts';
 import { findNameMisspellings, findPricingViolations, measureOverlap } from './content-guards.ts';
 import { loadSeoGuideWithoutPricing } from '../../shared/clinic.ts';
+import { loadTakenSearches, type TakenSearch } from '../../shared/search-registry.ts';
+import { applyPhotoAction, parsePhotoAction } from '../../cli/run-photo-edit.ts';
 
 function assert(condition: unknown, message: string): void {
   if (!condition) {
@@ -213,6 +215,99 @@ async function scenarioFidelityLoopRewritesThenWarns(): Promise<void> {
   assert(report.reviewWarnings.length === 1 && report.fidelityRounds === 2, 'issues left after the last round are reported, not hidden');
 }
 
+const takenSearches: TakenSearch[] = [
+  { page: '/fa/treatments/dental-laminates', role: 'treatment', seoTitle: 'لمینت دندان زعفرانیه | دکتر بابک ختایی', primaryPhrase: 'لمینت دندان زعفرانیه' },
+  { page: '/fa/', role: 'general', seoTitle: 'دندانپزشک زیبایی و ترمیمی زعفرانیه | دکتر بابک ختایی' },
+];
+
+const newTitles = { fa: 'خدمات دندانپزشکی زعفرانیه | دکتر بابک ختایی', en: 'Dental Services in Zaferaniyeh | Dr. Babak Khatayee', ru: 'Стоматологические услуги в Заферание | Др. Бабак Хатайи' };
+
+async function scenarioSeoTitleWithoutOverlapIsKept(): Promise<void> {
+  const client = new ScriptedClient({
+    'classify-page-type': [classifierReply],
+    'seo-light-edit': [persianPage()],
+    'fidelity-check': [cleanReview],
+    'seo-overlap-check': [{ overlaps: [] }],
+    'translate-page': [translationReply],
+  });
+  const { draft, report } = await generatePageDraft({ ...baseInput, contentMode: 'preserve', takenSearches }, client);
+  const writeInput = client.calls('seo-light-edit')[0].input as { takenSearches?: TakenSearch[] };
+  assert(writeInput.takenSearches?.length === 2, 'the writer is told which searches other pages own');
+  assert(client.calls('seo-overlap-check').length === 1 && client.calls('seo-title-fix').length === 0, 'a title without overlap needs one cheap check and no fix');
+  assert(draft.content.fa.seoTitle === persianPage().seoTitle, 'a title without overlap is kept');
+  assert(report.seoTitleCheck?.conflicts.length === 0, 'the report says there was no conflict');
+}
+
+async function scenarioCompetingSeoTitleIsRewritten(): Promise<void> {
+  const client = new ScriptedClient({
+    'classify-page-type': [classifierReply],
+    'seo-light-edit': [persianPage({ seoTitle: 'لمینت سرامیکی زعفرانیه | دکتر بابک ختایی' })],
+    'fidelity-check': [cleanReview],
+    'seo-overlap-check': [
+      // An invented page is ignored; only real pages count.
+      { overlaps: [{ page: '/fa/treatments/dental-laminates', reason: 'Both target ceramic laminates in Zaferaniyeh.' }, { page: '/fa/made-up', reason: 'x' }] },
+      { overlaps: [] },
+    ],
+    'seo-title-fix': [
+      { seoTitle: { ...newTitles, fa: 'بهترین خدمات دندانپزشکی زعفرانیه | دکتر ختایی' } },
+      { seoTitle: newTitles },
+    ],
+    'translate-page': [translationReply],
+  });
+  const { draft, report } = await generatePageDraft({ ...baseInput, contentMode: 'preserve', takenSearches }, client);
+  assert(draft.content.fa.seoTitle === newTitles.fa, 'a competing Persian SEO title is replaced before translation');
+  assert(client.calls('seo-title-fix')[1]?.feedback?.includes('superlative'), 'a new title with بهترین is sent back');
+  assert((client.calls('translate-page')[0].input as { persianContent: { seoTitle: string } }).persianContent.seoTitle === newTitles.fa, 'translation works from the new title');
+  assert(report.seoTitleCheck?.conflicts.join() === '/fa/treatments/dental-laminates', 'only real pages are reported as conflicts');
+  assert(report.seoTitleCheck?.unresolved.length === 0, 'the new title passes the second check');
+  assert((report.overlap?.retention ?? 0) >= 0.95, 'changing the SEO title does not touch the dentist\'s text');
+}
+
+async function scenarioUnresolvedOverlapIsReported(): Promise<void> {
+  const overlap = { overlaps: [{ page: '/fa/', reason: 'Both target the dentist in Zaferaniyeh.' }] };
+  const client = new ScriptedClient({
+    'classify-page-type': [classifierReply],
+    'seo-light-edit': [persianPage()],
+    'fidelity-check': [cleanReview],
+    'seo-overlap-check': [overlap],
+    'seo-title-fix': [{ seoTitle: newTitles }],
+    'translate-page': [translationReply],
+  });
+  const { report } = await generatePageDraft({ ...baseInput, contentMode: 'preserve', takenSearches }, client);
+  assert(report.seoTitleCheck?.unresolved.join() === '/fa/', 'an overlap left after the fix is reported, not hidden');
+  assert(client.calls('seo-title-fix').length === 1, 'the title is rewritten at most once');
+}
+
+function checkRegistryAndPhotos(): void {
+  const taken = loadTakenSearches('dental-services');
+  const pages = taken.map((entry) => entry.page);
+  assert(pages.includes('/fa/treatments/dental-laminates') && pages.includes('/fa/'), 'live treatment and general pages are listed');
+  assert(!pages.includes('/fa/treatments/dental-services'), 'the page being written is not listed against itself');
+  assert(!pages.includes('/fa/treatments/composite-veneers'), 'redirect-only folders own no search');
+  // Folder and JSON names are crossed for these two pages; the title must come from the JSON the page imports.
+  assert(/لمینت/.test(taken.find((entry) => entry.page === '/fa/treatments/dental-laminates')?.seoTitle || ''), 'the laminates page is listed with its own SEO title');
+  assert(/ایمپلنت/.test(taken.find((entry) => entry.page === '/fa/treatments/dental-implants')?.seoTitle || ''), 'the implants page is listed with its own SEO title');
+
+  const image = (n: number) => ({ src: `/assets/images/generated/x/x-0${n}-photo-0${n}.webp`, sourcePath: `assets/images/generated/x/x-0${n}-photo-0${n}.webp`, alt: { fa: `${n}`, en: `${n}`, ru: `${n}` } });
+  const images = [image(1), image(2), image(3)];
+  const names = (list: typeof images) => list.map((entry) => entry.alt.fa).join('');
+  assert(names(applyPhotoAction(images, parsePhotoAction('main:x-03-photo-03.webp')).images) === '312', 'main moves the photo to the front');
+  const removed = applyPhotoAction(images, parsePhotoAction('remove:x-02-photo-02.webp'));
+  assert(names(removed.images) === '13' && removed.removed.length === 1, 'remove drops one photo');
+  assert(names(applyPhotoAction(images, parsePhotoAction('order:x-02-photo-02.webp,x-03-photo-03.webp,x-01-photo-01.webp')).images) === '231', 'order sets the full order');
+  // Edits sent in a row name photos by file, so the second still hits the right photo after the first.
+  const afterMain = applyPhotoAction(images, parsePhotoAction('main:x-03-photo-03.webp')).images;
+  assert(names(applyPhotoAction(afterMain, parsePhotoAction('remove:x-02-photo-02.webp')).images) === '31', 'edits in a row apply to the right photo');
+  const kept = applyPhotoAction(images, parsePhotoAction('set:x-03-photo-03.webp,x-01-photo-01.webp'));
+  assert(names(kept.images) === '31' && kept.removed.length === 1 && kept.removed[0].alt.fa === '2', 'set keeps the listed photos in order and removes the rest');
+  const throws = (fn: () => unknown) => { try { fn(); return false; } catch { return true; } };
+  assert(throws(() => applyPhotoAction(images, parsePhotoAction('order:x-01-photo-01.webp,x-02-photo-02.webp'))), 'an order missing a photo is refused');
+  assert(throws(() => applyPhotoAction([image(1)], parsePhotoAction('remove:x-01-photo-01.webp'))), 'the last photo cannot be removed');
+  assert(throws(() => applyPhotoAction(images, parsePhotoAction('main:x-09-photo-09.webp'))), 'an unknown photo is refused');
+  assert(throws(() => parsePhotoAction('main:../../etc/passwd')), 'paths are refused as photo names');
+  assert(throws(() => applyPhotoAction(images, parsePhotoAction('set:x-01-photo-01.webp,x-01-photo-01.webp'))), 'a photo listed twice is refused');
+}
+
 function checkGuards(): void {
   assert(findPricingViolations(['برای اطلاع از هزینه با +982122728768 تماس بگیرید.']).length === 0, 'call-the-office sentence is allowed');
   assert(findPricingViolations(['Treatment takes 2 sessions. For cost information, call us.']).length === 0, 'numbers unrelated to cost are allowed');
@@ -221,7 +316,7 @@ function checkGuards(): void {
   assert(findPricingViolations(['لمینت گران است']).length === 1, 'گران is flagged as a standalone word');
   assert(findPricingViolations(['Лечение начинается с оценки зубов. Для информации о стоимости позвоните в клинику.']).length === 0, 'Russian call-the-office sentence is allowed');
   assert(findPricingViolations(['Пациенты из Европы и Ближнего Востока.']).length === 0, 'Европа (Europe) is not the euro');
-  assert(searchTargetsForSlug('dental-laminates-2')?.primary === 'لمینت دندان زعفرانیه', 'numbered slugs use their base slug\'s search targets');
+  assert(searchTargetsForSlug('dental-laminates-2') === undefined, 'numbered slugs do not inherit the original page\'s search targets');
   assert(searchTargetsForSlug('orthodontics') === undefined, 'slugs without Search Console data have no targets');
   assert(generateSeoSlug('بهترین دکتر پروتز فک') === 'dental-prosthetics', 'پروتز فک maps to the prosthetics page');
   assert(generateSeoSlug('درمان لثه') === 'gum-treatment', 'درمان لثه maps to the gum page');
@@ -250,6 +345,10 @@ async function main(): Promise<void> {
   await scenarioPricingIsRejectedWithFeedback();
   await scenarioPreserveRejectsHeavyRewrite();
   await scenarioFidelityLoopRewritesThenWarns();
+  await scenarioSeoTitleWithoutOverlapIsKept();
+  await scenarioCompetingSeoTitleIsRewritten();
+  await scenarioUnresolvedOverlapIsReported();
+  checkRegistryAndPhotos();
   console.log('Orchestrator contract checks passed.');
 }
 

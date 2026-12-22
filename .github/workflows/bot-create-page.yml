@@ -107,6 +107,7 @@ jobs:
           IN_SLUG: ${{ inputs.slug }}
           IN_PAGE_TYPE: ${{ inputs.page_type }}
           IN_CONTENT_MODE: ${{ inputs.content_mode || 'preserve' }}
+          IN_PHOTO_FILE_IDS: ${{ inputs.photo_file_ids }}
         run: |
           ARGS=("--title" "$IN_TITLE" "--text" "$IN_TEXT" "--mode" "$IN_CONTENT_MODE")
           
@@ -120,6 +121,10 @@ jobs:
 
           if [ -d "tmp/telegram-images" ] && [ "$(ls -A tmp/telegram-images 2>/dev/null)" ]; then
             ARGS+=("--images" "tmp/telegram-images")
+            # Kept with each image so the bot can show the photos again for /photos
+            if [ -n "$IN_PHOTO_FILE_IDS" ]; then
+              ARGS+=("--photo-file-ids" "$IN_PHOTO_FILE_IDS")
+            fi
           fi
 
           set +e
@@ -150,6 +155,15 @@ jobs:
           echo "canonical_path=$CANONICAL_PATH" >> "$GITHUB_OUTPUT"
           echo "content_mode=$CONTENT_MODE" >> "$GITHUB_OUTPUT"
           echo "review_warnings_count=$REVIEW_WARNINGS_COUNT" >> "$GITHUB_OUTPUT"
+          # Model-written text: multi-line safe
+          {
+            echo "seo_title<<SEO_TITLE_EOF"
+            node -p "require('./$RESULT_FILE').seoTitle || ''"
+            echo "SEO_TITLE_EOF"
+            echo "seo_note<<SEO_NOTE_EOF"
+            node -p "require('./$RESULT_FILE').seoTitleNote || ''"
+            echo "SEO_NOTE_EOF"
+          } >> "$GITHUB_OUTPUT"
 
       # H1: Strict validation gate directly targeting the newly generated draft
       - name: Validate generated content
@@ -373,6 +387,8 @@ jobs:
           REVIEW_WARNINGS_COUNT: ${{ steps.generate.outputs.review_warnings_count }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
           PREVIEW_URL: ${{ steps.deploy_preview.outputs.preview_url }}
+          SEO_TITLE: ${{ steps.generate.outputs.seo_title }}
+          SEO_NOTE: ${{ steps.generate.outputs.seo_note }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # NOTE: This block is executed as a single-quoted shell string. Do NOT use single quotes anywhere in the script below.
@@ -408,6 +424,11 @@ jobs:
             const reviewLine = reviewWarnings > 0
               ? `\n⚠️ <b>The automated reviewer flagged ${reviewWarnings} item(s)</b> where the page may not match your text. They are listed in the PR; please check them before /approve.\n`
               : "";
+            const seoTitle = (process.env.SEO_TITLE || "").trim();
+            const seoNote = (process.env.SEO_NOTE || "").trim();
+            const seoLine = seoTitle
+              ? `🔎 <b>SEO title:</b> ${escapeHtml(seoTitle)}\n` + (seoNote ? `<i>${escapeHtml(seoNote)}</i>\n` : "")
+              : "";
 
             let errorDetail = "";
             if (fs.existsSync("/tmp/workflow-error.txt")) {
@@ -418,7 +439,7 @@ jobs:
 
             let text = "";
             if (jobStatus === "success" && deployStatus === "success") {
-              text = `🎉 <b>Preview is Ready!</b>\n\n📄 <b>Title:</b> ${escapeHtml(title)}\n🧭 <b>Mode:</b> ${modeLabel}\n🔗 <b>Preview:</b> ${previewUrl}\n📦 <b>Draft PR:</b> ${prUrl}\n${reviewLine}\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo approve for publication: /approve</i>`;
+              text = `🎉 <b>Preview is Ready!</b>\n\n📄 <b>Title:</b> ${escapeHtml(title)}\n🧭 <b>Mode:</b> ${modeLabel}\n🔗 <b>Preview:</b> ${previewUrl}\n📦 <b>Draft PR:</b> ${prUrl}\n${seoLine}${reviewLine}\n⚕️ <i>Clinical Draft: Preview is for internal review only.</i>\n\n<i>To request changes: /revise &lt;changes&gt;\nTo reorder photos or choose the main photo: /photos\nTo approve for publication: /approve</i>`;
             } else if (errorDetail) {
               text = `❌ <b>Page generation failed:</b>\n\n⚠️ ${escapeHtml(errorDetail)}\n\nCheck the GitHub Actions run for details:\n${runUrl}`;
             } else {

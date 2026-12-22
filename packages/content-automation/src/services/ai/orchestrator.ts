@@ -18,6 +18,8 @@ import {
 import { classifierSchema, fidelityCheckSchema, persianPageSchema, translationSchema } from './ai-schemas.ts';
 import { searchTargetsForSlug } from '../../shared/seo-targets.ts';
 import { assertPublishable, assertPreservesSource, collectVisibleText, type OverlapReport } from './content-guards.ts';
+import type { TakenSearch } from '../../shared/search-registry.ts';
+import { checkSeoTitle, type SeoTitleCheckResult } from './seo-title-check.ts';
 
 export type PageDraftImageInput = {
   src: string;
@@ -36,6 +38,11 @@ export type GeneratePageDraftInput = {
   preferredPageType?: PageType;
   navPlacement?: NavPlacement;
   images?: PageDraftImageInput[];
+  /**
+   * Searches the site's other pages already aim at (search-registry.ts). When given, the writer is told
+   * to avoid them and the SEO title is checked against them; when absent, both are skipped.
+   */
+  takenSearches?: TakenSearch[];
 };
 
 export type AiTask =
@@ -44,7 +51,9 @@ export type AiTask =
   | 'seo-light-edit'
   | 'fidelity-check'
   | 'translate-page'
-  | 'revise-page';
+  | 'revise-page'
+  | 'seo-overlap-check'
+  | 'seo-title-fix';
 
 export type AiCompletionRequest = {
   task: AiTask;
@@ -78,6 +87,8 @@ export type GenerationReport = {
   reviewWarnings: string[];
   fidelityRounds: number;
   overlap?: OverlapReport;
+  /** Whether the SEO title competed with another page and was rewritten; absent when not checked. */
+  seoTitleCheck?: SeoTitleCheckResult;
 };
 
 export type GeneratePageDraftResult = {
@@ -496,6 +507,7 @@ export async function generatePageDraft(
           clinicFacts,
           seoGuide,
           searchTargets: searchTargetsForSlug(input.slug) || null,
+          ...(input.takenSearches?.length ? { takenSearches: input.takenSearches } : {}),
           ...previous,
         },
       },
@@ -535,6 +547,21 @@ export async function generatePageDraft(
   if (!page || !persianContent) {
     throw new Error('Persian page generation produced no content');
   }
+  // The SEO title must not aim at a search another page already owns. Only seoTitle changes, so the
+  // dentist's text and the Light Touch check are untouched; translation then follows the new title.
+  let seoTitleCheck: SeoTitleCheckResult | undefined;
+  if (input.takenSearches?.length) {
+    const url = buildCanonicalPath(input, classifier);
+    seoTitleCheck = await checkSeoTitle(
+      client,
+      { slug: input.slug, url: `/fa${url}`, content: persianContent, takenSearches: input.takenSearches },
+      { maxRetries, logger },
+    );
+    if (seoTitleCheck.newSeoTitle) {
+      persianContent = { ...persianContent, seoTitle: seoTitleCheck.newSeoTitle.fa };
+    }
+  }
+
   const faContent = persianContent;
   const overlap = contentMode === 'preserve' && input.sourceLanguage === 'fa'
     ? assertPreservesSource(input.sourceText, faContent)
@@ -603,6 +630,7 @@ export async function generatePageDraft(
       reviewWarnings: remainingIssues,
       fidelityRounds,
       overlap,
+      ...(seoTitleCheck ? { seoTitleCheck } : {}),
     },
   };
 }

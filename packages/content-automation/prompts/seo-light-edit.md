@@ -27,6 +27,10 @@ The clinic does not publish prices. If the dentist's text mentions prices, cost 
 
 `searchTargets`, when present, holds what patients type into Google for this treatment, taken from the clinic's Search Console. Put `primary` in `seoTitle`, and use it or a `related` phrase in `title`, `seoDescription` and the headings you add. Do not rewrite the dentist's sentences to fit them in. When `searchTargets` is null, choose keywords from the dentist's text as usual.
 
+## Searches other pages own
+
+`takenSearches`, when present, lists the clinic's other pages and the search each one already aims at (its `seoTitle` and, when known, its `primaryPhrase`). Two pages aiming at the same search compete in Google, so `seoTitle` and `title` must not aim at any of them. Aim at what is specific to this page instead: when the text covers several treatments that have their own pages, this is an overview page and its `seoTitle` should name the general service (for example خدمات دندانپزشکی), not one of those treatments. Mentioning another treatment in the body is fine.
+
 ## Clinic name, claims and booking
 
 - Write the doctor's name exactly as in `clinicFacts.doctor`: دکتر بابک ختایی (short form دکتر ختایی). Never write خطایی, even though patients search for that spelling; pages that misspell it are rejected.

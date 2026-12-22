@@ -17,7 +17,18 @@ import {
   addPRComment,
   markPRReadyForReview,
   getLatestClinicalApproval,
+  fetchPageDraft,
+  previewUrlFor,
 } from './github-pr.ts';
+import {
+  type PhotoEditState,
+  describePhotoOrder,
+  looksLikePhotoOrder,
+  makeMainPhoto,
+  photoOrderChanged,
+  removePhoto,
+  setPhotoOrder,
+} from './photos.ts';
 import { logger } from './logger.ts';
 import { generateSeoSlug, parseSlugInput } from './slug.ts';
 import { clearSlugCache, isSlugTaken, resolveNewPageSlug, type SlugCheck } from './slug-availability.ts';
@@ -29,6 +40,7 @@ const dentistCommands = [
   ['/cancel', 'Clear current draft session'],
   ['/status', 'Show the active draft or job stage'],
   ['/revise', 'Request changes to the preview: /revise <notes>'],
+  ['/photos', 'Reorder the photos or choose the main photo'],
   ['/approve', 'Approve the current preview'],
 ] as const;
 
@@ -120,6 +132,66 @@ function buildHelpText(): string {
     ...dentistCommands.map(([command, description]) => `${command} - ${description}`),
   ];
   return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Photos: reorder, choose the main photo (the first one), remove
+// ---------------------------------------------------------------------------
+
+function photoControlText(state: PhotoEditState): string {
+  return [
+    '🖼️ *Photos*: the first photo is the main photo at the top of the page.',
+    '',
+    `Order now: ${describePhotoOrder(state)}`,
+    '',
+    'Tap ⭐ to make a photo the main one or 🗑 to remove it, or send the full order as numbers, e.g. `3 1 2`.',
+    state.target === 'pr'
+      ? 'Tap *Apply* when you are done; the preview is rebuilt in a few minutes.'
+      : 'Changes are saved right away.',
+  ].join('\n');
+}
+
+function photoKeyboard(draftId: string, state: PhotoEditState): InlineKeyboard {
+  const keyboard = new InlineKeyboard();
+  const numbers = state.shown.map((_, index) => index + 1);
+  numbers.forEach((n) => {
+    keyboard.text(`⭐ ${n}`, `ph:${draftId}:m:${n}`);
+    if (n % 5 === 0 && n < numbers.length) keyboard.row();
+  });
+  keyboard.row();
+  numbers.forEach((n) => {
+    keyboard.text(`🗑 ${n}`, `ph:${draftId}:r:${n}`);
+    if (n % 5 === 0 && n < numbers.length) keyboard.row();
+  });
+  keyboard.row();
+  if (state.target === 'pr') {
+    keyboard.text('✅ Apply to preview', `ph:${draftId}:a:0`).text('✖ Cancel', `ph:${draftId}:x:0`);
+  } else {
+    keyboard.text('✅ Done', `ph:${draftId}:x:0`);
+  }
+  return keyboard;
+}
+
+/** Sends the photos numbered 1..N: as an album when their Telegram ids are known, else as a list. */
+async function sendNumberedPhotos(
+  ctx: Context,
+  photos: Array<{ fileId?: string; label: string }>,
+  previewUrl?: string,
+): Promise<void> {
+  if (photos.length && photos.every((photo) => photo.fileId)) {
+    await ctx.replyWithMediaGroup(photos.map((photo, index) => ({ type: 'photo' as const, media: photo.fileId as string, caption: String(index + 1) })));
+    return;
+  }
+  const lines = photos.map((photo, index) => `${index + 1}. ${photo.label}`);
+  await ctx.reply(
+    ['This page was made before the bot kept the photos, so here they are by description:', '', ...lines, ...(previewUrl ? ['', `See them on the preview: ${previewUrl}`] : [])].join('\n'),
+  );
+}
+
+/** Saves a draft-photo edit into the draft, keeping any photo sent while the list was open. */
+function applyDraftPhotoEdit(draft: UserDraft, state: PhotoEditState): void {
+  const addedMeanwhile = draft.photoFileIds.filter((id) => !state.shown.includes(id));
+  draft.photoFileIds = [...state.working, ...addedMeanwhile];
 }
 
 /** Sets the URL ending the dentist typed after tapping Change URL. */
@@ -266,6 +338,9 @@ function buildIntakeCard(session: UserSession, slugCheck?: SlugCheck): { text: s
   }
   if (slugCheck?.takenBase || session.customSlug) {
     keyboard.text('🔗 Change URL', `action:change_slug:${session.draftId}`).row();
+  }
+  if (session.photoFileIds.length >= 2) {
+    keyboard.text(`🖼️ Photos (${session.photoFileIds.length}): order & main photo`, `ph:${session.draftId}:show:0`).row();
   }
   const otherMode: ContentMode = mode === 'preserve' ? 'rewrite' : 'preserve';
   keyboard
@@ -467,6 +542,152 @@ export function createTelegramBot(config: BotConfig): Bot {
     }
   });
 
+  /** Shows the draft's own photos for reordering (before the page is generated). */
+  async function startDraftPhotoEdit(ctx: Context, draft: UserDraft): Promise<void> {
+    if (draft.status !== 'draft' && draft.status !== 'failed') {
+      await ctx.reply('This page was already sent for generation. Send /photos to change the photos on its preview.');
+      return;
+    }
+    if (draft.photoFileIds.length < 2) {
+      await ctx.reply('Send at least two photos to choose their order.');
+      return;
+    }
+    const state: PhotoEditState = { target: 'draft', shown: [...draft.photoFileIds], working: [...draft.photoFileIds] };
+    draft.photoEdit = state;
+    await saveDraft(config.storageBucket, draft);
+    await sendNumberedPhotos(ctx, state.shown.map((fileId, index) => ({ fileId, label: `Photo ${index + 1}` })));
+    await ctx.reply(photoControlText(state), { reply_markup: photoKeyboard(draft.draftId, state), parse_mode: 'Markdown' });
+  }
+
+  bot.command('photos', async (ctx) => {
+    const userId = getUserId(ctx);
+    if (!userId) return;
+    const chatId = ctx.chat ? String(ctx.chat.id) : undefined;
+    const draft = await getOrCreateDraft(config, userId, chatId);
+
+    // A page still being prepared: its own photos.
+    if ((draft.status === 'draft' || draft.status === 'failed') && draft.photoFileIds.length) {
+      await startDraftPhotoEdit(ctx, draft);
+      return;
+    }
+
+    // Otherwise the open page PR: read its photos from GitHub.
+    const activePr = await findActiveBotPR(config, { slug: draft.activeSlug, chatId });
+    if (!activePr) {
+      await ctx.reply('No page with photos found. Send photos to start a page, or check /status.');
+      return;
+    }
+    const slug = extractSlugFromPR(activePr);
+    const branch = activePr.head?.ref;
+    if (!slug || !branch || branch === 'master' || branch === 'main') {
+      await ctx.reply('Could not find the page of the open PR. Check /status.');
+      return;
+    }
+    const pageDraft = await fetchPageDraft(config, slug, branch);
+    if (!pageDraft) {
+      await ctx.reply('Could not read the page\'s photos from GitHub. Please try again in a minute.');
+      return;
+    }
+    if (pageDraft.images.length < 2) {
+      await ctx.reply(`The page \`${slug}\` has ${pageDraft.images.length} photo(s), so there is no order to choose.`, { parse_mode: 'Markdown' });
+      return;
+    }
+    const fileName = (src: string) => src.split('/').pop() || src;
+    const shown = pageDraft.images.map((image) => fileName(image.src));
+    const state: PhotoEditState = { target: 'pr', shown, working: [...shown], slug, branch };
+    draft.photoEdit = state;
+    await saveDraft(config.storageBucket, draft);
+    await sendNumberedPhotos(
+      ctx,
+      pageDraft.images.map((image, index) => ({ fileId: image.telegramFileId, label: image.alt?.fa || `Photo ${index + 1}` })),
+      previewUrlFor(pageDraft),
+    );
+    await ctx.reply(`📄 Page \`${slug}\` (PR #${activePr.number})\n\n${photoControlText(state)}`, {
+      reply_markup: photoKeyboard(draft.draftId, state),
+      parse_mode: 'Markdown',
+    });
+  });
+
+  bot.callbackQuery(/^ph:(.+):(show|m|r|a|x):(\d+)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const [, draftId, op, numberText] = ctx.match;
+    const draft = await getDraft(config.storageBucket, draftId);
+    if (!draft) {
+      await ctx.reply('Draft not found. Send /newpage to start.');
+      return;
+    }
+    if (op === 'show') {
+      await startDraftPhotoEdit(ctx, draft);
+      return;
+    }
+    const state = draft.photoEdit;
+    if (!state) {
+      await ctx.reply('This photo list is no longer open. Send /photos to open it again.');
+      return;
+    }
+
+    if (op === 'x') {
+      draft.photoEdit = undefined;
+      await saveDraft(config.storageBucket, draft);
+      await ctx.editMessageText(state.target === 'pr' ? '🖼️ Photo changes cancelled.' : `🖼️ Photos saved: ${describePhotoOrder(state)}`).catch(() => undefined);
+      if (state.target === 'draft') {
+        const card = await intakeCard(config, draft);
+        await ctx.reply(card.text, { reply_markup: card.keyboard, parse_mode: 'Markdown' });
+      }
+      return;
+    }
+
+    if (op === 'a') {
+      if (state.target !== 'pr' || !state.slug || !state.branch) return;
+      if (!photoOrderChanged(state)) {
+        await ctx.reply('Nothing has changed yet. Tap ⭐ or 🗑, or send the order as numbers.');
+        return;
+      }
+      const userId = getUserId(ctx);
+      if (userId && !checkAndRecordRateLimit(userId).allowed) {
+        await ctx.reply('⚠️ *Daily limit reached:* please wait before submitting more changes.', { parse_mode: 'Markdown' });
+        return;
+      }
+      try {
+        await dispatchWorkflow(config, 'bot-revise-page.yml', {
+          chat_id: draft.chatId || String(ctx.chat?.id),
+          slug: state.slug,
+          branch: state.branch,
+          photo_order: state.working.join(','),
+        });
+        draft.photoEdit = undefined;
+        await saveDraft(config.storageBucket, draft);
+        await ctx.editMessageText(`⏳ Updating the photos of \`${state.slug}\`: ${describePhotoOrder(state)}\nYou will get the new preview link here in a few minutes.`, { parse_mode: 'Markdown' }).catch(() => undefined);
+      } catch (err) {
+        logger.error('Failed to dispatch photo edit', { error: err });
+        await ctx.reply('❌ Could not start the photo update. Please try again later.');
+      }
+      return;
+    }
+
+    const number = Number(numberText);
+    const result = op === 'm' ? makeMainPhoto(state, number) : removePhoto(state, number);
+    if (!result.state) {
+      await ctx.reply(`⚠️ ${result.error}`);
+      return;
+    }
+    if (state.target === 'draft') {
+      if (draft.status !== 'draft' && draft.status !== 'failed') {
+        draft.photoEdit = undefined;
+        await saveDraft(config.storageBucket, draft);
+        await ctx.reply('This page was already sent for generation. Send /photos to change the photos on its preview.');
+        return;
+      }
+      applyDraftPhotoEdit(draft, result.state);
+    }
+    draft.photoEdit = result.state;
+    await saveDraft(config.storageBucket, draft);
+    await ctx.editMessageText(photoControlText(result.state), {
+      reply_markup: photoKeyboard(draftId, result.state),
+      parse_mode: 'Markdown',
+    }).catch(() => undefined); // "message is not modified" when the photo already was the main one
+  });
+
   bot.command('approve', async (ctx) => {
     const userId = getUserId(ctx);
     const chatId = ctx.chat ? String(ctx.chat.id) : undefined;
@@ -602,6 +823,7 @@ export function createTelegramBot(config: BotConfig): Bot {
     const { slug: computedSlug } = await draftSlugCheck(config, draft);
     draft.activeSlug = computedSlug;
     draft.awaitingSlug = false;
+    draft.photoEdit = undefined;
     draft.status = 'dispatching';
     await saveDraft(config.storageBucket, draft);
 
@@ -810,6 +1032,27 @@ export function createTelegramBot(config: BotConfig): Bot {
     const activeDraft = activeDraftId ? await getDraft(config.storageBucket, activeDraftId) : undefined;
     if (activeDraft?.awaitingSlug && (activeDraft.status === 'draft' || activeDraft.status === 'failed')) {
       await handleSlugReply(ctx, config, activeDraft, text);
+      return;
+    }
+    if (activeDraft?.photoEdit && looksLikePhotoOrder(text)) {
+      const state = activeDraft.photoEdit;
+      const result = setPhotoOrder(state, text);
+      if (!result.state) {
+        await ctx.reply(`⚠️ ${result.error}`);
+        return;
+      }
+      if (state.target === 'draft') {
+        if (activeDraft.status !== 'draft' && activeDraft.status !== 'failed') {
+          activeDraft.photoEdit = undefined;
+          await saveDraft(config.storageBucket, activeDraft);
+          await ctx.reply('This page was already sent for generation. Send /photos to change the photos on its preview.');
+          return;
+        }
+        applyDraftPhotoEdit(activeDraft, result.state);
+      }
+      activeDraft.photoEdit = result.state;
+      await saveDraft(config.storageBucket, activeDraft);
+      await ctx.reply(photoControlText(result.state), { reply_markup: photoKeyboard(activeDraft.draftId, result.state), parse_mode: 'Markdown' });
       return;
     }
 

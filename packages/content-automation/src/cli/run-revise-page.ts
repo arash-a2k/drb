@@ -19,6 +19,8 @@ import {
   type Logger,
 } from '../services/ai/orchestrator.ts';
 import { isSlugReserved, validateSlugFormat } from '../shared/slug.ts';
+import { loadTakenSearches } from '../shared/search-registry.ts';
+import { checkSeoTitle, describeSeoTitleCheck } from '../services/ai/seo-title-check.ts';
 
 export type RevisePipelineOptions = {
   slug: string;
@@ -28,7 +30,7 @@ export type RevisePipelineOptions = {
 
 export { validateSlugFormat as validateSlug };
 
-function findExistingDraft(slug: string): { draftPath: string; draft: PageDraft } {
+export function findExistingDraft(slug: string): { draftPath: string; draft: PageDraft } {
   validateSlugFormat(slug);
   if (isSlugReserved(slug)) {
     throw new Error(`Security validation error: Slug "${slug}" is a reserved system route and cannot be revised via automated content pipeline.`);
@@ -139,9 +141,31 @@ function applySafeContentPatch(original: PageDraft, revision: RevisionOutput): P
   };
 }
 
-export async function runRevisePagePipeline(
-  options: RevisePipelineOptions,
-): Promise<{ slug: string; canonicalPath: string; updatedFiles: string[]; changeSummary: string }> {
+export type ReviseResult = {
+  slug: string;
+  canonicalPath: string;
+  updatedFiles: string[];
+  changeSummary: string;
+  /** Persian SEO title after the change, shown in the Telegram message. */
+  seoTitle: string;
+  /** Set when the revised SEO title competed with another page and was rewritten. */
+  seoTitleNote: string;
+};
+
+export function canonicalPathFor(draft: PageDraft): string {
+  return draft.pageType === 'treatment' || draft.navPlacement === 'treatments'
+    ? `/fa/treatments/${draft.slug}`
+    : `/fa/${draft.slug}`;
+}
+
+/** Writes the result file the revise workflow reads (canonical path, summary for Telegram). */
+export function writeReviseResult(result: ReviseResult): void {
+  const draftsDir = path.join(repoRoot, 'packages/content-automation/drafts');
+  fs.mkdirSync(draftsDir, { recursive: true });
+  fs.writeFileSync(path.join(draftsDir, 'last-revise-result.json'), `${JSON.stringify(result, null, 2)}\n`);
+}
+
+export async function runRevisePagePipeline(options: RevisePipelineOptions): Promise<ReviseResult> {
   const { slug, revisionText, useMockAi } = options;
   if (!slug) throw new Error('Slug is required');
   if (!revisionText) throw new Error('Revision text is required');
@@ -150,6 +174,7 @@ export async function runRevisePagePipeline(
 
   let updatedDraft: PageDraft = draft;
   let changeSummary = '';
+  let seoTitleNote = '';
 
   if (useMockAi || process.env.DRB_USE_MOCK_AI === '1') {
     // Mock revision: safely update the Persian intro
@@ -191,6 +216,25 @@ export async function runRevisePagePipeline(
     );
     updatedDraft = applySafeContentPatch(draft, revision);
     changeSummary = revision.changeSummary;
+
+    // A revision must not move the SEO title onto a search another page owns.
+    const seoCheck = await checkSeoTitle(
+      client,
+      { slug, url: canonicalPathFor(updatedDraft), content: updatedDraft.content.fa, takenSearches: loadTakenSearches(slug) },
+      { logger: stderrLogger },
+    );
+    if (seoCheck.newSeoTitle) {
+      const titles = seoCheck.newSeoTitle;
+      updatedDraft = {
+        ...updatedDraft,
+        content: {
+          fa: { ...updatedDraft.content.fa, seoTitle: titles.fa },
+          en: { ...updatedDraft.content.en, seoTitle: titles.en },
+          ru: { ...updatedDraft.content.ru, seoTitle: titles.ru },
+        },
+      };
+    }
+    seoTitleNote = describeSeoTitleCheck(seoCheck);
   }
 
   // Validate updated draft
@@ -203,21 +247,15 @@ export async function runRevisePagePipeline(
   const updatedFiles = generatePage(updatedDraft);
   updatedFiles.push(draftPath);
 
-  const canonicalPath = updatedDraft.pageType === 'treatment' || updatedDraft.navPlacement === 'treatments'
-    ? `/fa/treatments/${slug}`
-    : `/fa/${slug}`;
-
-  const result = {
+  const result: ReviseResult = {
     slug,
-    canonicalPath,
+    canonicalPath: canonicalPathFor(updatedDraft),
     updatedFiles,
     changeSummary,
+    seoTitle: updatedDraft.content.fa.seoTitle,
+    seoTitleNote,
   };
-
-  const draftsDir = path.join(repoRoot, 'packages/content-automation/drafts');
-  fs.mkdirSync(draftsDir, { recursive: true });
-  fs.writeFileSync(path.join(draftsDir, 'last-revise-result.json'), `${JSON.stringify(result, null, 2)}\n`);
-
+  writeReviseResult(result);
   return result;
 }
 
