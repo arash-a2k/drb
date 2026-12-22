@@ -298,19 +298,40 @@ jobs:
               text = `❌ <b>Revision or preview deployment failed.</b>\n\nCheck the GitHub Actions run for details:\n${runUrl}`;
             }
 
-            fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                chat_id: chatId,
-                text,
-                parse_mode: "HTML"
-              })
-            }).then(r => r.json()).then(res => {
-              if (!res.ok) {
-                console.warn("Telegram notification warning:", res);
+            // GitHub runners often fail to reach api.telegram.org on the first try
+            // (IPv6/IPv4 race timing out, or a reset TLS connection). Give each address
+            // more time and retry, and fail the step if the message never arrives.
+            require("net").setDefaultAutoSelectFamilyAttemptTimeout(3000);
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            const MAX_ATTEMPTS = 6;
+
+            (async () => {
+              for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                let wait = attempt * 5000;
+                try {
+                  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" }),
+                    signal: AbortSignal.timeout(20000)
+                  });
+                  const res = await r.json().catch(() => ({ ok: false, description: `HTTP ${r.status}` }));
+                  if (res.ok) {
+                    console.log(`Telegram notification sent (attempt ${attempt}).`);
+                    return;
+                  }
+                  console.warn(`Attempt ${attempt}: Telegram API error ${res.error_code || r.status}: ${res.description || ""}`);
+                  if (r.status === 429 && res.parameters && res.parameters.retry_after) {
+                    wait = res.parameters.retry_after * 1000;
+                  } else if (r.status >= 400 && r.status < 500) {
+                    break; // bad chat id, bad HTML, bad token: retrying will not help
+                  }
+                } catch (e) {
+                  console.warn(`Attempt ${attempt}: network error ${(e.cause && e.cause.code) || e.name}: ${(e.cause && e.cause.message) || e.message}`);
+                }
+                if (attempt < MAX_ATTEMPTS) await sleep(wait);
               }
-            }).catch(e => {
-              console.warn("Telegram notification network error:", e);
-            });
+              console.log("::error title=Telegram notification::The Telegram message was not delivered. The preview link is in the step environment above.");
+              process.exit(1);
+            })();
           '
