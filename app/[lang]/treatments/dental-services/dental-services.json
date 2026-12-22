@@ -4,7 +4,7 @@
     "seoTitle": "خدمات دندانپزشکی زعفرانیه | دکتر بابک ختایی",
     "seoDescription": "خدمات دندانپزشکی در زعفرانیه: لمینت سرامیکی، ونیر کامپوزیت، ایمپلنت و درمان ریشه در مطب دکتر بابک ختایی، خیابان مقدس اردبیلی.",
     "intro": "دنبال بهترین لمینیت و بهترین خدمات دندانپزشکی هستید؟ بهترین کامپوزیت برای شما سوال است؟ قصه‌ی بهترین‌ها جای دیگری است، دستان متخصص است که بهترین را تعریف می‌کند.",
-    "heroImage": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
+    "heroImage": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
     "sections": [
       {
         "id": "clinic-services",
@@ -38,16 +38,16 @@
     "imageTitle": "خدمات دندانپزشکی در زعفرانیه: لمینت و کامپوزیت",
     "images": [
       {
+        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
+        "alt": "نمونه ونیر کامپوزیت"
+      },
+      {
         "src": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
         "alt": "نمایی از مطب دندانپزشکی در زعفرانیه"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-02-photo-02.webp",
         "alt": "لبخند با ونیر سرامیکی"
-      },
-      {
-        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
-        "alt": "نمونه ونیر کامپوزیت"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-04-photo-04.webp",
@@ -70,7 +70,7 @@
     "seoTitle": "Dental Services in Zaferaniyeh | Dr. Babak Khatayee",
     "seoDescription": "Dental services in Zaferaniyeh: ceramic laminates, composite veneers, implants and root canal treatment at Dr. Babak Khatayee's office, Moghadas Ardabili St.",
     "intro": "Are you looking for the best laminates and the best dental services? Wondering about the best composite? The story of \"the best\" lies elsewhere: it is expert hands that define what the best is.",
-    "heroImage": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
+    "heroImage": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
     "sections": [
       {
         "id": "clinic-services",
@@ -104,16 +104,16 @@
     "imageTitle": "Dental Services in Zaferaniyeh: Laminates and Composite",
     "images": [
       {
+        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
+        "alt": "Example of a composite veneer"
+      },
+      {
         "src": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
         "alt": "View of the dental office in Zaferaniyeh"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-02-photo-02.webp",
         "alt": "Smile with ceramic veneers"
-      },
-      {
-        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
-        "alt": "Example of a composite veneer"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-04-photo-04.webp",
@@ -136,7 +136,7 @@
     "seoTitle": "Стоматологические услуги в Заферание | Др. Бабак Хатайи",
     "seoDescription": "Стоматология в Заферание: керамические виниры, композитные виниры, импланты и лечение корней в кабинете доктора Бабака Хатайи, ул. Могадас Ардебили.",
     "intro": "Ищете лучшие виниры и лучшие стоматологические услуги? Интересуетесь лучшим композитом? История «лучших» кроется в другом: именно руки специалиста определяют, что такое лучшее.",
-    "heroImage": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
+    "heroImage": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
     "sections": [
       {
         "id": "clinic-services",
@@ -170,16 +170,16 @@
     "imageTitle": "Стоматологические услуги в Заферание: люминиры и композит",
     "images": [
       {
+        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
+        "alt": "Пример композитного винира"
+      },
+      {
         "src": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
         "alt": "Вид стоматологического кабинета в Заферание"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-02-photo-02.webp",
         "alt": "Улыбка с керамическими винирами"
-      },
-      {
-        "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
-        "alt": "Пример композитного винира"
       },
       {
         "src": "/assets/images/generated/dental-services/dental-services-04-photo-04.webp",

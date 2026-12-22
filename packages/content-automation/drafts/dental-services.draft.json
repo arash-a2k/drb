@@ -130,6 +130,15 @@
   },
   "images": [
     {
+      "sourcePath": "assets/images/generated/dental-services/dental-services-03-photo-03.webp",
+      "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
+      "alt": {
+        "fa": "نمونه ونیر کامپوزیت",
+        "en": "Example of a composite veneer",
+        "ru": "Пример композитного винира"
+      }
+    },
+    {
       "sourcePath": "assets/images/generated/dental-services/dental-services-01-photo-01.webp",
       "src": "/assets/images/generated/dental-services/dental-services-01-photo-01.webp",
       "alt": {
@@ -145,15 +154,6 @@
         "fa": "لبخند با ونیر سرامیکی",
         "en": "Smile with ceramic veneers",
         "ru": "Улыбка с керамическими винирами"
-      }
-    },
-    {
-      "sourcePath": "assets/images/generated/dental-services/dental-services-03-photo-03.webp",
-      "src": "/assets/images/generated/dental-services/dental-services-03-photo-03.webp",
-      "alt": {
-        "fa": "نمونه ونیر کامپوزیت",
-        "en": "Example of a composite veneer",
-        "ru": "Пример композитного винира"
       }
     },
     {
